@@ -423,7 +423,7 @@ const AUTH_ERR={email:'الإيميل مو صحيح',weak:'كلمة السر ل�
 function askCode(){return new Promise(res=>{
  const st={m:'login',email:'',name:'',busy:false,msg:'',ok:''};
  const w=document.createElement('div');w.id='lc-login';document.body.appendChild(w);
- const F=(id,label,type,v,dir)=>`<label style="display:block;font-weight:700;margin:8px 0 4px">${label}<input id="la-${id}" type="${type}" value="${esc(v||'')}" dir="${dir||'auto'}" autocomplete="${type==='password'?(st.m==='signup'||st.m==='reset'?'new-password':'current-password'):type==='email'?'email':'off'}" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border:2px solid #0C1F17;font-size:16px;background:#fff"></label>`;
+ const F=(id,label,type,v,dir)=>`<label style="display:block;font-weight:700;margin:8px 0 4px">${label}<input id="la-${id}" type="${type}" value="${esc(v||'')}" dir="${dir||'auto'}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="${type==='password'?(st.m==='signup'||st.m==='reset'?'new-password':'current-password'):type==='email'?'email':'off'}" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border:2px solid #0C1F17;font-size:16px;background:#fff"></label>`;
  const B=(act,label,c)=>`<button data-la="${act}" style="width:100%;margin-top:12px;padding:12px;border:2px solid #0C1F17;background:${c||'#08784D'};color:${c?'#0C1F17':'#F6F1E4'};font-family:Lalezar,sans-serif;font-size:20px;box-shadow:4px 4px 0 #0C1F17;cursor:pointer">${st.busy?'لحظة…':label}</button>`;
  const L=(act,label)=>`<button data-la="${act}" style="background:none;border:0;color:#08784D;font-weight:700;text-decoration:underline;font-family:inherit;font-size:14px;margin-top:10px;cursor:pointer">${label}</button>`;
  const tab=(m,l)=>`<button data-la="tab" data-m="${m}" style="flex:1;padding:10px;border:2px solid #0C1F17;background:${st.m===m?'#0C1F17':'#fff'};color:${st.m===m?'#FFD23F':'#0C1F17'};font-weight:700;font-family:inherit;font-size:15px">${l}</button>`;
@@ -447,7 +447,7 @@ function askCode(){return new Promise(res=>{
    else if(a==='resend'){j=await srvPub({action:'resend',email:st.email});if(j.ok)st.ok='دزّينا رمز جديد'}
    else if(a==='forgot'){j=await srvPub({action:'forgot',email:st.email});if(j.ok){st.m='reset';st.busy=false;draw();return}}
    else if(a==='reset'){j=await srvPub({action:'reset',email:st.email,code:v('code'),password:v('pw')});if(j.ok)return done(j)}
-   else if(a==='code'){const c=v('lcode');if(c){localStorage.setItem(SRV_CODE,c);localStorage.removeItem('lc-token');try{const p=await srv({action:'ping'});localStorage.setItem('lc-user',p.user);localStorage.setItem('lc-ai',p.ai?'1':'0');w.remove();return res(true)}catch(e){localStorage.removeItem(SRV_CODE);j={error:e&&e.code==='auth'?'auth':'net'}}}}
+   else if(a==='code'){const c=v('lcode');if(c){localStorage.setItem(SRV_CODE,c);localStorage.removeItem('lc-token');try{let p;try{p=await srv({action:'ping'})}catch(e1){if(e1&&e1.code==='auth'&&c!==c.toLowerCase()){localStorage.setItem(SRV_CODE,c.toLowerCase());p=await srv({action:'ping'})}else throw e1}localStorage.setItem('lc-user',p.user);localStorage.setItem('lc-ai',p.ai?'1':'0');w.remove();return res(true)}catch(e){localStorage.removeItem(SRV_CODE);j={error:e&&e.code==='auth'?'auth':'net'}}}}
    if(!j.ok&&j.error)st.msg=AUTH_ERR[j.error]||'صار خطأ، حاول مرة ثانية';
   }catch(e){st.msg='ما گدرت أتصل، تأكد من الإنترنت'}
   st.busy=false;draw()};
@@ -479,7 +479,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='202612031309';
+const APP_VER='202612031312';
 async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const b=document.createElement('div');b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:rtl;background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">نسخة جديدة من التطبيق جاهزة</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">حدّث</a></div>`;document.body.appendChild(b)}catch(e){}}
