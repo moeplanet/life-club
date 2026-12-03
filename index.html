@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life Club · نادي الحياة</title>
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+<link rel="apple-touch-icon" href="img/favicon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Baloo+2:wght@700;800&display=swap">
 <style>
@@ -474,6 +476,13 @@ async function initServer(){
  render();return true;
 }
 
+
+/* ---------- APK update check ---------- */
+async function checkApkUpdate(){try{const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);if(!m)return;const cur=+m[1];
+ const r=await fetch('https://api.github.com/repos/moeplanet/life-club/releases/latest',{cache:'no-store'});const j=await r.json();const n=+String(j.tag_name||'').replace(/\D/g,'');
+ if(!(n>cur)||localStorage.getItem('lc-skip-apk')==String(n))return;
+ const b=document.createElement('div');b.id='lc-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;top:12px;z-index:9000;direction:rtl;background:#FFD23F;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;color:#0C1F17;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${gx('أكو تحديث جديد للتطبيق. نزّليه ونصّبيه فوق النسخة الحالية، وبياناتج تبقى.')}</div><a href="https://github.com/moeplanet/life-club/releases/latest/download/LifeClub.apk" target="_blank" rel="noopener" style="background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none;white-space:nowrap">تحديث</a><button aria-label="لاحقاً" style="background:none;border:0;font-size:22px;font-weight:700;cursor:pointer">×</button></div>`;
+ b.querySelector('button').onclick=()=>{localStorage.setItem('lc-skip-apk',String(n));b.remove()};document.body.appendChild(b)}catch(e){}}
 /* ---------- calc ---------- */
 function calc(){
  const p=S.profile;const w=+p.weight||60,h=+p.height||160,a=+p.age||25;
@@ -1347,7 +1356,7 @@ function applyVoice(exId,text){
  ui.rest=Date.now()+90000;localSave();render();
  toast('انسجل: '+pairs.map((p,k)=>{const row=rows[i-pairs.length+k];return (row.w||0)+' كغ × '+(row.r||0)}).join('، '));
 }
-localLoad();route();initServer().then(async u=>{if(!u){await initCloud();initSample()}if(!S.profile.setup)openSetup()});initDict();
+localLoad();route();initServer().then(async u=>{if(!u){await initCloud();initSample()}if(!S.profile.setup)openSetup();setTimeout(checkApkUpdate,2500)});initDict();
 })();
 </script>
 </body>
