@@ -477,16 +477,20 @@ async function initServer(){
    snap.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()||{}));if(d.id==='profile'){S.profile=v;hasP=true}else if(d.id==='program'){S.program=v;hasPr=true}else if(d.id==='recipes'){S.recipes=v}else if(d.id==='mind'){S.mind=Object.assign(defaultMind(),v)}else if(d.id==='habits'){S.habits=v}else if(d.id==='spirit'){S.spirit=v}else if(d.id.startsWith('m-'))months[d.id.slice(2)]=v});
    S.months=months;if(!hasP)S.profile=defaultProfile();if(!hasPr)S.program=defaultProgram();mode='cloud';localSave()}
  }catch(e){if(e&&e.code==='auth'){localStorage.removeItem(SRV_CODE);localStorage.removeItem('lc-token');location.reload();return true}mode='cloud'}
- render();return true;
+ render();takeInbox();return true;
 }
 
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261203132620';
+const APP_VER='20261203134405';
 async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const b=document.createElement('div');b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:rtl;background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">نسخة جديدة من التطبيق جاهزة</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">حدّث</a></div>`;document.body.appendChild(b)}catch(e){}}
+
+async function takeInbox(){try{const j=await srv({action:'inbox_take'});const it=(j.items||[]).filter(x=>x&&x.type==='recipe'&&x.name);if(!it.length)return;
+ const L=(S.recipes.list=S.recipes.list||[]);let n=0;it.forEach(x=>{if(x.src&&L.some(r=>r.src===x.src))return;L.push({id:uid(),name:String(x.name).slice(0,60),tag:TAGS.includes(x.tag)?x.tag:'غداء',k:Math.round(+x.k||0),p:Math.round(+x.p||0),c:Math.round(+x.c||0),f:Math.round(+x.f||0),ing:String(x.ing||'').slice(0,3000),steps:String(x.steps||'').slice(0,4000),serv:+x.serv||1,src:x.src||''});n++});
+ if(n){save('recipes');render();toast('انضافت '+n+' وصفات جديدة لوصفاتج')}}catch(e){}}
 /* ---------- APK update check ---------- */
 async function checkApkUpdate(force){try{const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);if(!m)return;const cur=+m[1];
  const r=await fetch('https://api.github.com/repos/moeplanet/life-club/releases/latest',{cache:'no-store'});const j=await r.json();const n=+String(j.tag_name||'').replace(/\D/g,'');
@@ -1156,7 +1160,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.0.0';
+const APP_SEMVER='1.1.0';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
