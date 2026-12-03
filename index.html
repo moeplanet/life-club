@@ -83,6 +83,8 @@ button.chip{border:0;min-height:38px;padding:8px 14px}
 .stat{background:var(--bg);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:2px}
 .card.ink .stat{background:#1E3A2D}
 .stat .num{font-size:26px;line-height:1.1}
+.bell{all:unset;box-sizing:border-box;position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:var(--card);cursor:pointer;color:var(--ink)}.bell .bdg{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#E0322B;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.hero{aspect-ratio:8/3!important}.hero.sm{aspect-ratio:4/1.15!important}.hero figcaption{bottom:10px!important;right:12px!important;left:12px!important;gap:4px!important}.hero .hb{font-size:13px!important;padding:3px 9px!important;line-height:1.4!important}.hero .rec{transform:scale(.75);transform-origin:top right}
 .co-list{display:flex;flex-direction:column;gap:8px;padding-bottom:8px}.co{max-width:86%;padding:10px 14px;border-radius:20px;border:2px solid var(--ink);line-height:1.6;white-space:normal;overflow-wrap:anywhere}.co.me{align-self:flex-start;background:var(--butter)}.co.ai{align-self:flex-end;background:var(--card)}html[dir=ltr] .co.me{align-self:flex-end}html[dir=ltr] .co.ai{align-self:flex-start}
 .co-bar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:8px 0}.co-bar textarea{flex:1;min-width:0;border:2px solid var(--ink);border-radius:18px;padding:10px 12px;font:inherit;resize:none;max-height:120px;background:var(--card)}
 html[dir=ltr] .flipx{transform:scaleX(-1)}html[dir=ltr] .fab{left:auto;right:max(16px,calc(50% - 280px))}html[dir=ltr] .mstat .stat .num{direction:ltr;text-align:left}html[dir=ltr] .item,html[dir=ltr] .item .grow{text-align:left}html[dir=ltr] [style*="text-align:right"]{text-align:left!important}html[dir=ltr] .chev{transform:scaleX(-1)}html[dir=ltr] .bsec.open .chev{transform:rotate(90deg)}
@@ -188,7 +190,7 @@ svg.chart text{font-family:var(--body);font-size:11px;fill:var(--muted)}
 <div class="app" id="app"></div>
 <nav class="nav" id="nav" aria-label="التنقل"></nav>
 <div id="layer"></div>
-<script src="i18n-en.js?v=20261203181300"></script>
+<script src="i18n-en.js?v=20261203182200"></script>
 <script>
 (function(){
 'use strict';
@@ -371,6 +373,7 @@ function bodyMap(pr,se){
 }
 
 const I={
+ bell:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
  coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
@@ -513,7 +516,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261203181300';
+const APP_VER='20261203182200';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -524,11 +527,13 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
 function ago(t){const s=(Date.now()-t)/1000;if(s<60)return 'هسه';if(s<3600)return 'قبل '+Math.round(s/60)+' دقيقة';if(s<86400)return 'قبل '+Math.round(s/3600)+' ساعة';const d=Math.round(s/86400);return d===1?'أمس':'قبل '+d+' أيام'}
+function bellBtn(){const seen=+localStorage.getItem('lc-notes-seen')||0,n=notes().filter(x=>x.t>seen).length;return `<button class="bell" data-act="ntfopen" aria-label="الإشعارات${n?' ('+n+')':''}">${I.bell}${n?`<span class="bdg">${n>9?'9+':n}</span>`:''}</button>`}
+function notesList(seen){const L=notes();if(!L.length)return '<div class="empty">ماكو إشعارات بعد.</div>';return L.map(x=>`<div class="it ${x.t>seen?'new':''}"><span class="dt"></span><div class="grow" style="min-width:0"><div class="tx" style="overflow-wrap:anywhere">${esc(gx(x.m))}</div><div class="small muted">${ago(x.t)}${x.link?` · <a href="${esc(x.link)}" data-act="close" ${x.link.startsWith('http')?'target="_blank" rel="noopener"':''}>${x.k==='apk'?'نزّل التحديث':x.k==='web'?'حدّث':'افتح'}</a>`:''}</div></div></div>`).join('')}
 function notesCard(){const L=notes();if(!L.length)return '';const seen=+localStorage.getItem('lc-notes-seen')||0,nw=L.filter(x=>x.t>seen).length,show=ui.ntfAll?L:L.slice(0,3);
  ui.ntfSeen=Date.now();
  return `<div class="card ntf"><div class="row between"><h3 style="margin:0">الإشعارات${nw?` <span class="chip" style="background:var(--rec,#E0322B);color:#fff;padding:2px 8px">${nw}</span>`:''}</h3>${L.length>3?`<button class="chip" data-act="ntfall" style="border:0">${ui.ntfAll?'أقل':'الكل ('+L.length+')'}</button>`:''}</div>${show.map(x=>`<div class="it ${x.t>seen?'new':''}"><span class="dt"></span><div class="grow" style="min-width:0"><div class="tx" style="overflow-wrap:anywhere">${esc(gx(x.m))}</div><div class="small muted">${ago(x.t)}${x.link?` · <a href="${esc(x.link)}" ${x.link.startsWith('http')?'target="_blank" rel="noopener"':''}>${x.k==='apk'?'نزّل التحديث':x.k==='web'?'حدّث':'افتح'}</a>`:''}</div></div></div>`).join('')}${ui.ntfAll?`<button class="chip" data-act="ntfclr" style="border:0;margin-top:6px">امسح الإشعارات</button>`:''}</div>`}
@@ -576,7 +581,7 @@ const HERO_IMG_M={body:'img/noah-body.jpg',spirit:'img/noah-spirit.jpg',psy:'img
 function quickActs(){const A=[['coach','أسأل مدربي','star'],['body-train','أتمرّن','train'],['body-plan','أطبخ','recipes'],['body-calories','أسجّل أكلي','calories'],secOn('money')&&['money','أسجّل مصروف','coin'],secOn('mind')&&['mind','أقرأ','mind'],secOn('psy')&&['psy-breathe','أهدّي أعصابي','psy'],secOn('psy')&&['psy-journal','أكتب يومياتي','edit'],secOn('spirit')&&[gadOn('adhkar')?'spirit-adhkar':spiritTabs()[0][0],gadOn('adhkar')?'أذكاري':'روحي','spirit']].filter(Boolean).slice(0,8);
  return `<div class="card" style="padding:14px"><h3 style="margin:0 0 10px">شتريد تسوي هسه؟</h3><div class="qa">${A.map(([t,l,i])=>`<a href="#${t}">${I[i]||''}<span>${l}</span></a>`).join('')}</div></div>`}
 function hero(sec,lines,emph,cls){return `<figure class="hero ${cls||''}"><img src="${(isM()?HERO_IMG_M:HERO_IMG)[sec]}" alt="${isM()?'نوح':'آن'}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='img/ann-${sec}.jpg'}" width="880" height="660"><span class="rec" aria-hidden="true"><b>REC</b></span><figcaption>${lines.map(l=>`<span class="hb big">${l}</span>`).join('')}${emph?`<span class="hb y">${emph}</span>`:''}</figcaption></figure>`}
-function header(title,sub){if(ui.embed)return '';return `<div class="top"><div class="brand" aria-label="Life Club نادي الحياة"><svg viewBox="0 0 256 256" width="28" height="28" aria-hidden="true"><path fill="#08784D" d="M174.76 18.04A138.29 138.29 0 0 0 46 156A82 82 0 0 0 210 156A55 55 0 0 0 100 156A18 18 0 0 0 136 156A19 19 0 0 1 174 156A46 46 0 0 1 82 156A102.29 102.29 0 0 1 177.24 53.96A18 18 0 0 0 174.76 18.04Z"/></svg><span>life<b>.</b>club</span></div><div class="date">${esc(sub||dateLabel(today()))}</div></div>${subnav()}${title?`<h1>${title}</h1>`:''}`}
+function header(title,sub){if(ui.embed)return '';return `<div class="top"><div class="brand" aria-label="Life Club نادي الحياة"><svg viewBox="0 0 256 256" width="28" height="28" aria-hidden="true"><path fill="#08784D" d="M174.76 18.04A138.29 138.29 0 0 0 46 156A82 82 0 0 0 210 156A55 55 0 0 0 100 156A18 18 0 0 0 136 156A19 19 0 0 1 174 156A46 46 0 0 1 82 156A102.29 102.29 0 0 1 177.24 53.96A18 18 0 0 0 174.76 18.04Z"/></svg><span>life<b>.</b>club</span></div>${bellBtn()}</div>${subnav()}${title?`<h1>${title}</h1>`:''}`}
 
 function viewHome(){
  const t=today(),c=calc(),eat=sum(dayFood(t)),rem=c.target-eat.k;
@@ -584,7 +589,6 @@ function viewHome(){
  const p=S.profile;
  let h=header('');
  {const td=dayByWd(parseD(today()).getDay());h+=hero('body',[esc(hypeNow())],ui.session?'عندج تمرين شغّال':doneOn(today()).length?'خلصتي تمرين اليوم':td?'تمرين اليوم: '+esc(td.name):'اليوم يوم راحة','sm');h+=quickActs();}
- h+=notesCard();
  h+=voiceCard();
  if(p.isDefault)h+=`<div class="note">الأرقام الحالية مثال. عدّلي وزنك وطولك وهدفك من تبويب «أنا» حتى تنحسب سعراتك صح.</div>`;
  // workout card
@@ -781,6 +785,9 @@ function sheetHtml(){
   <div class="row wrap" style="gap:6px;margin:8px 0"><button class="chip ${!ui.lMus?'on':''}" data-act="lmus" data-id="">كل العضلات</button>${REG[r].map(m=>`<button class="chip ${ui.lMus===m?'on':''}" data-act="lmus" data-id="${m}">${MUS[m][0]}</button>`).join('')}</div>
   <div class="row wrap" style="gap:6px;margin-bottom:8px"><button class="chip ${!ui.lEq?'on':''}" data-act="leq" data-id="">كل الأدوات</button>${Object.keys(EQ).map(k=>`<button class="chip ${ui.lEq===k?'on':''}" data-act="leq" data-id="${k}">${EQ[k]}</button>`).join('')}</div>
   <div class="list" id="lib-list">${libList()}</div>`;
+ }
+ else if(s.type==='ntf'){
+  b=`<div class="row between"><h2>الإشعارات</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div><div class="ntf">${notesList(s.seen||0)}</div>${notes().length?`<button class="chip" data-act="ntfclr" style="border:0;width:max-content">امسحي الإشعارات</button>`:''}`;
  }
  else if(s.type==='guide'){
   const e=findEx(s.id);if(!e)return '';const g=guideFor(e.name);
@@ -1227,7 +1234,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.3.5';
+const APP_SEMVER='1.3.6';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
@@ -1398,8 +1405,9 @@ const A={
  madd(){const a=num('m-a');if(!(a>0)){toast('اكتبي المبلغ');return}const t=today(),d=dayW(t);(d.money=d.money||[]).push({id:uid(),a:Math.round(a),t:ui.mT==='in'?'in':'out',c:ui.mT==='in'?'':(ui.mC||'أكل'),n:val('m-n').slice(0,80)});saveDay(t);buzz();render();toast('انحفظ')},
  mdel(el){const d=el.dataset.d,id=el.dataset.id,r=dayW(d);r.money=(r.money||[]).filter(x=>x.id!==id);saveDay(d);render()},
  bsec(el){const id=el.dataset.id;if(ui.tab===id&&!ui.bNone){ui.bNone=true;render();return}ui.bNone=false;if(ui.tab===id)render();else location.hash='#'+id;setTimeout(()=>{const e=document.getElementById('sec-'+id);if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},80)},
+ ntfopen(){const seen=+localStorage.getItem('lc-notes-seen')||0;try{localStorage.setItem('lc-notes-seen',String(Date.now()))}catch(e){}ui.ntfSeen=0;openSheet({type:'ntf',seen});render()},
  ntfall(){ui.ntfAll=!ui.ntfAll;render()},
- ntfclr(){try{localStorage.setItem('lc-notes','[]')}catch(e){}ui.ntfAll=false;render()},
+ ntfclr(){try{localStorage.setItem('lc-notes','[]')}catch(e){}ui.ntfAll=false;if(ui.sheet&&ui.sheet.type==='ntf')renderLayer();render()},
  mbud(){S.profile.budget=Math.max(0,Math.round(num('m-b')));save('profile');render();toast('انحفظت الميزانية')},
  planeat(el){const d=(S.recipes.plan||{})[el.dataset.id]||{},t=today(),m=month(ymOf(t));let n=0;TAGS.forEach(tg=>{const r=(S.recipes.list||[]).find(x=>x.id===d[tg]);if(r){(m.food[t]=m.food[t]||[]).push({id:uid(),n:r.name,k:Math.round(r.k||0),p:Math.round(r.p||0),c:Math.round(r.c||0),f:Math.round(r.f||0)});n++}});save('m-'+ymOf(t));render();toast(n?'انضافت '+n+' وجبات لسعرات اليوم':'ماكو وجبات بجدول اليوم')},
  async kask(){const q=val('k-q');if(!q||ui.kBusy)return;ui.kQ=q;ui.kBusy=true;ui.kErr='';ui.kRes=null;render();try{const o=await samp.json(kitchenPrompt(q),{modelTier:'quick'});ui.kRes=(o&&Array.isArray(o.meals)?o.meals:[]).slice(0,3);if(!ui.kRes.length)ui.kErr='ما لگيت اقتراح، جربي تكتبين مكونات أكثر.'}catch(e){ui.kErr=e&&e.code==='quota'?'خلصتي حد التحليل لليوم.':'ما گدرت أقترح هسه، جربي بعد شوية.'}ui.kBusy=false;render()},
