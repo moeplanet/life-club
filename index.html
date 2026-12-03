@@ -190,7 +190,7 @@ svg.chart text{font-family:var(--body);font-size:11px;fill:var(--muted)}
 <div class="app" id="app"></div>
 <nav class="nav" id="nav" aria-label="التنقل"></nav>
 <div id="layer"></div>
-<script src="i18n-en.js?v=20261203183127"></script>
+<script src="i18n-en.js?v=20261203203612"></script>
 <script>
 (function(){
 'use strict';
@@ -454,7 +454,11 @@ function srvCol(){return{
  doc:k=>({set:v=>srv({action:'put',key:k,value:v})}),
  get:async()=>{const {keys}=await srv({action:'list'});const docs=await Promise.all(keys.map(async k=>{const {value}=await srv({action:'get',key:k});return{id:k,data:()=>value}}));return{empty:!docs.length,docs}}
 }}
-function srvSample(){return{json:async(prompt)=>{let j;try{j=await srv({action:'parse',prompt,max:1500})}catch(e){if(e&&e.code==='quota')throw {code:'quota'};throw e}const m=String(j.text||'').match(/\{[\s\S]*\}/);if(!m)throw {code:'parse'};return JSON.parse(m[0])}}}
+function looseJSON(t){t=String(t||'');const i=t.indexOf('{');if(i<0)throw {code:'parse'};t=t.slice(i);const m=t.match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0])}catch(e){}}
+ const close=x=>{const st=[];let q=false,es=false;for(const ch of x){if(q){if(es)es=false;else if(ch==='\\')es=true;else if(ch==='"')q=false;continue}if(ch==='"')q=true;else if(ch==='{'||ch==='[')st.push(ch==='{'?'}':']');else if(ch==='}'||ch===']')st.pop()}return (q?'"':'')+st.reverse().join('')};
+ for(let k=t.length;k>1;k--){const c=t[k-1];if(c!==','&&c!=='}'&&c!==']'&&c!=='"'&&!/\d|e|l/.test(c))continue;const x=t.slice(0,c===','?k-1:k);try{return JSON.parse(x+close(x))}catch(e){}}
+ throw {code:'parse'}}
+function srvSample(){return{json:async(prompt)=>{let j;try{j=await srv({action:'parse',prompt,max:3000})}catch(e){if(e&&e.code==='quota')throw {code:'quota'};throw e}return looseJSON(j.text)}}}
 const AUTH_ERR={email:'الإيميل مو صحيح',weak:'كلمة السر لازم ٦ أحرف أو أكثر',exists:'هذا الإيميل مسجّل من قبل',login:'الإيميل أو كلمة السر غلط',unverified:'الحساب ما متأكد بعد، دزّينالك رمز جديد',code:'الرمز غلط',expired:'الرمز انتهى، اطلب رمز جديد',locked:'محاولات كثيرة، اطلب رمز جديد',nouser:'ما لگينا هذا الإيميل',wait:'الرجاء الانتظار دقيقة ثم المحاولة مرة ثانية',auth:'الرمز غلط'};
 function askCode(){return new Promise(res=>{
  const st={m:'login',email:'',name:'',busy:false,msg:'',ok:''};
@@ -516,7 +520,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261203183127';
+const APP_VER='20261203203612';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -527,7 +531,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -1234,7 +1238,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.3.7';
+const APP_SEMVER='1.3.8';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
