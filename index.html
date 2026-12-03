@@ -439,15 +439,16 @@ function askCode(){return new Promise(res=>{
  const done=(j)=>{localStorage.setItem('lc-token',j.token);localStorage.removeItem(SRV_CODE);localStorage.setItem('lc-user',j.user||'');localStorage.setItem('lc-ai',j.ai?'1':'0');w.remove();res(true)};
  const run=async(a)=>{st.msg='';st.ok='';
   if(v('email'))st.email=v('email').toLowerCase();if(v('name'))st.name=v('name');
+  const F0={pw:v('pw'),code:v('code'),lcode:v('lcode')};const v2=v;const vv=id=>id in F0?F0[id]:v2(id);
   st.busy=true;draw();let j={};
   try{
-   if(a==='login'){j=await srvPub({action:'login',email:st.email,password:v('pw')});if(j.ok)return done(j);if(j.error==='unverified'){await srvPub({action:'resend',email:st.email});st.m='verify'}}
-   else if(a==='signup'){j=await srvPub({action:'signup',email:st.email,password:v('pw'),name:st.name});if(j.ok){st.m='verify';st.busy=false;draw();return}}
-   else if(a==='verify'){j=await srvPub({action:'verify',email:st.email,code:v('code')});if(j.ok)return done(j)}
+   if(a==='login'){j=await srvPub({action:'login',email:st.email,password:vv('pw')});if(j.ok)return done(j);if(j.error==='unverified'){await srvPub({action:'resend',email:st.email});st.m='verify'}}
+   else if(a==='signup'){j=await srvPub({action:'signup',email:st.email,password:vv('pw'),name:st.name});if(j.ok){st.m='verify';st.busy=false;draw();return}}
+   else if(a==='verify'){j=await srvPub({action:'verify',email:st.email,code:vv('code')});if(j.ok)return done(j)}
    else if(a==='resend'){j=await srvPub({action:'resend',email:st.email});if(j.ok)st.ok='دزّينا رمز جديد'}
    else if(a==='forgot'){j=await srvPub({action:'forgot',email:st.email});if(j.ok){st.m='reset';st.busy=false;draw();return}}
-   else if(a==='reset'){j=await srvPub({action:'reset',email:st.email,code:v('code'),password:v('pw')});if(j.ok)return done(j)}
-   else if(a==='code'){const c=v('lcode');if(c){localStorage.setItem(SRV_CODE,c);localStorage.removeItem('lc-token');try{let p;try{p=await srv({action:'ping'})}catch(e1){if(e1&&e1.code==='auth'&&c!==c.toLowerCase()){localStorage.setItem(SRV_CODE,c.toLowerCase());p=await srv({action:'ping'})}else throw e1}localStorage.setItem('lc-user',p.user);localStorage.setItem('lc-ai',p.ai?'1':'0');w.remove();return res(true)}catch(e){localStorage.removeItem(SRV_CODE);j={error:e&&e.code==='auth'?'auth':'net'}}}}
+   else if(a==='reset'){j=await srvPub({action:'reset',email:st.email,code:vv('code'),password:vv('pw')});if(j.ok)return done(j)}
+   else if(a==='code'){const c=vv('lcode');if(c){localStorage.setItem(SRV_CODE,c);localStorage.removeItem('lc-token');try{let p;try{p=await srv({action:'ping'})}catch(e1){if(e1&&e1.code==='auth'&&c!==c.toLowerCase()){localStorage.setItem(SRV_CODE,c.toLowerCase());p=await srv({action:'ping'})}else throw e1}localStorage.setItem('lc-user',p.user);localStorage.setItem('lc-ai',p.ai?'1':'0');w.remove();return res(true)}catch(e){localStorage.removeItem(SRV_CODE);j={error:e&&e.code==='auth'?'auth':'net'}}}}
    if(!j.ok&&j.error)st.msg=AUTH_ERR[j.error]||'صار خطأ، حاول مرة ثانية';
   }catch(e){st.msg='ما گدرت أتصل، تأكد من الإنترنت'}
   st.busy=false;draw()};
@@ -479,7 +480,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='202612031312';
+const APP_VER='20261203131327';
 async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const b=document.createElement('div');b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:rtl;background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">نسخة جديدة من التطبيق جاهزة</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">حدّث</a></div>`;document.body.appendChild(b)}catch(e){}}
