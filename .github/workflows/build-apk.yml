@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-apk.yml']
+    paths: ['.github/workflows/build-apk.yml', 'icons/**']
 
 permissions:
   contents: write
@@ -32,10 +32,13 @@ jobs:
             "appId": "club.life.ghufran",
             "appName": "Life Club",
             "webDir": "www",
+            "appendUserAgent": "LifeClubAPK/${{ github.run_number }}",
             "server": { "url": "https://moeplanet.github.io/life-club/", "cleartext": false }
           }
           JSON
           npx cap add android
+          mkdir -p assets && cp ../icons/icon-only.png ../icons/icon-foreground.png ../icons/icon-background.png assets/
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#F6F1E4' --splashBackgroundColor '#0C1F17'
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../../LifeClub.apk
