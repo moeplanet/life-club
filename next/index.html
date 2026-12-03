@@ -1577,12 +1577,12 @@ ${coachCtx()}`}
 let coBusy=false;
 async function coachSend(txt){txt=String(txt||'').trim();if(!txt||coBusy)return;const L=coachMsgs();L.push({r:'user',t:txt});coachSave(L);ui.coIn='';coBusy=true;render();coScroll();
  try{let msgs=L.slice(-20).map(m=>({role:m.r,content:m.t}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();
-  const j=await srv({action:'coach',system:coachSystem(),messages:msgs});if(!j||!j.ok)throw {code:j&&j.error};L.push({r:'assistant',t:String(j.text||'').trim()});coachSave(L)}
+  const j=await srv({action:'coach',system:coachSystem(),messages:msgs});if(!j||!j.ok)throw {code:j&&j.error};if(j.kn)ui.knUrl=j.kn;L.push({r:'assistant',t:String(j.text||'').trim()});coachSave(L)}
  catch(e){const c=e&&e.code;toast(c==='no_ai'?'التحليل الذكي مو مفعّل لحسابج':c==='quota'?'وصلتي حد المحادثة لليوم':'ما گدرت أوصل للمدرب، جربي مرة ثانية')}
  coBusy=false;render();coScroll()}
 function coScroll(){setTimeout(()=>{const e=document.getElementById('co-end');if(e)e.scrollIntoView({block:'end'})},60)}
-function viewCoach(){let h=header('مدربي');const L=coachMsgs();
- h+=`<div class="small muted" style="margin:-6px 0 10px">مدرب، وأخصائي تغذية، ومساعد نفسي. يعرف أكلج وتمرينج ونومج ومزاجج من التطبيق.</div>`;
+function viewCoach(){let h=header('مدربي');const L=coachMsgs();if(ui.knUrl===undefined){ui.knUrl='';srv({action:'kninfo'}).then(j=>{if(j&&j.kn){ui.knUrl=j.kn;if(ui.tab==='coach')render()}}).catch(()=>{})}
+ h+=`<div class="small muted" style="margin:-6px 0 10px">مدرب، وأخصائي تغذية، ومساعد نفسي. يعرف أكلج وتمرينج ونومج ومزاجج من التطبيق.</div>${ui.knUrl?`<a class="chip" href="${esc(ui.knUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink);display:inline-flex;width:max-content;margin-bottom:10px">${I.edit} معلومات وقواعد المدرب</a>`:''}`;
  if(!L.length)h+=`<div class="card"><div style="font-weight:700;margin-bottom:8px">جربي تسألين:</div><div class="row wrap" style="gap:6px">${['شنو آكل اليوم حتى أكمل البروتين؟','شلون كان أسبوعي؟','تعبانة اليوم، أتمرن لو أرتاح؟','ليش مزاجي نازل هالأيام؟'].map(q=>`<button class="chip" data-act="coq" data-id="${esc(q)}">${q}</button>`).join('')}</div></div>`;
  h+=`<div class="co-list">${L.map(m=>`<div class="co ${m.r==='user'?'me':'ai'}" ${m.r==='user'?'':'data-notr'}>${esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')}${coBusy?'<div class="co ai"><span class="dots">…</span></div>':''}<div id="co-end"></div></div>`;
  h+=`<div class="co-bar"><textarea id="co-in" rows="1" placeholder="اكتبي لمدربج…" data-act-input="coin">${esc(ui.coIn||'')}</textarea><button class="icon-btn" data-act="comic" aria-label="احچي بالمايك">${I.mic}</button><button class="btn pink sm" data-act="cosend" ${coBusy?'disabled':''}>إرسال</button></div>`;
