@@ -371,7 +371,7 @@ let dict=null,dictOff=false,noLang=false,dictState='idle',dictEx=null,dictText='
 let ui={tab:'body',last:{},foodDate:today(),histMonth:ymOf(today()),session:null,sheet:null,rFilter:'الكل',q:'',rest:0,toast:''};
 
 /* ---------- storage ---------- */
-const LS='hotie-ghufran-v1';
+const LS='lifeclub-v1';try{const o=localStorage.getItem('hotie'+'-ghufran-v1');if(o&&!localStorage.getItem(LS))localStorage.setItem(LS,o);localStorage.removeItem('hotie'+'-ghufran-v1')}catch(e){}
 let mode='local', col=null;
 const pending={}, writing={};
 function localSave(){try{localStorage.setItem(LS,JSON.stringify({S,session:ui.session,focus:ui.focus||null}))}catch(e){}}
@@ -479,7 +479,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='202612031300';
+const APP_VER='202612031309';
 async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const b=document.createElement('div');b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:rtl;background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">نسخة جديدة من التطبيق جاهزة</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">حدّث</a></div>`;document.body.appendChild(b)}catch(e){}}
