@@ -379,7 +379,7 @@ async function flush(k){
  writing[k]=true;
  while(pending[k]){pending[k]=false;
   try{await col.doc(k).set(JSON.parse(JSON.stringify(docData(k))))}
-  catch(e){if(e&&e.code==='quota_exceeded'){toast('المساحة ممتلئة، احذفي سجلات قديمة')}else if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*800));pending[k]=true}else{mode='local';break}}
+  catch(e){if(e&&e.code==='quota_exceeded'){toast('المساحة ممتلئة، احذفي سجلات قديمة')}else if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*800));pending[k]=true}else if(e&&e.code==='auth'){break}else{if(!window.claude){await new Promise(r=>setTimeout(r,3000));pending[k]=true}else{mode='local';break}}}
  }
  writing[k]=false;
 }
@@ -403,6 +403,39 @@ async function initCloud(){
   }
   render();
  }catch(e){render()}
+}
+
+
+/* ---------- private server (Apps Script on Drive) — used outside Claude ---------- */
+const SRV='https://script.google.com/macros/s/AKfycby_KNrZL1PfW3dEobmWRmsUoNypNpHH6HJEsGpEi96kpLVDoqv0Inornn1oubeC4G8/exec';
+const SRV_CODE='lc-code';
+async function srv(body){const code=localStorage.getItem(SRV_CODE);const r=await fetch(SRV,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({code},body))});const j=await r.json();if(!j.ok)throw {code:j.error==='auth'?'auth':'unavailable',msg:j.error};return j}
+function srvCol(){return{
+ doc:k=>({set:v=>srv({action:'put',key:k,value:v})}),
+ get:async()=>{const {keys}=await srv({action:'list'});const docs=await Promise.all(keys.map(async k=>{const {value}=await srv({action:'get',key:k});return{id:k,data:()=>value}}));return{empty:!docs.length,docs}}
+}}
+function srvSample(){return{json:async(prompt)=>{const {text}=await srv({action:'parse',prompt,max:1500});const m=String(text||'').match(/\{[\s\S]*\}/);if(!m)throw {code:'parse'};return JSON.parse(m[0])}}}
+function askCode(){return new Promise(res=>{
+ const w=document.createElement('div');w.id='lc-login';
+ w.innerHTML=`<div style="position:fixed;inset:0;z-index:9999;background:#0C1F17;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl"><div style="width:100%;max-width:360px;background:#F6F1E4;border:2px solid #0C1F17;box-shadow:6px 6px 0 #FFD23F;padding:22px;font-family:'IBM Plex Sans Arabic',sans-serif"><div style="font-family:Lalezar,sans-serif;font-size:30px;color:#08784D;line-height:1.1">life<b style="color:#E0322B">.</b>club</div><div style="font-weight:700;margin:10px 0 14px;color:#0C1F17">اكتب رمز الدخول مالتك</div><input id="lc-in" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #0C1F17;font-size:16px;background:#fff" dir="ltr"><div id="lc-err" style="color:#E0322B;font-weight:700;min-height:22px;margin-top:6px;font-size:14px"></div><button id="lc-go" style="width:100%;padding:12px;border:2px solid #0C1F17;background:#08784D;color:#F6F1E4;font-family:Lalezar,sans-serif;font-size:20px;box-shadow:4px 4px 0 #0C1F17;cursor:pointer">دخول</button><div style="font-size:12px;color:#555;margin-top:10px">بياناتك تنحفظ بشكل خاص، وما يشوفها غيرك.</div></div></div>`;
+ document.body.appendChild(w);
+ const go=async()=>{const v=document.getElementById('lc-in').value.trim();if(!v)return;const e=document.getElementById('lc-err');e.textContent='لحظة…';localStorage.setItem(SRV_CODE,v);
+  try{const j=await srv({action:'ping'});localStorage.setItem('lc-user',j.user);w.remove();res(true)}
+  catch(x){localStorage.removeItem(SRV_CODE);e.textContent=x&&x.code==='auth'?'الرمز غلط':'ما گدرت أتصل، تأكد من الإنترنت'}};
+ document.getElementById('lc-go').onclick=go;document.getElementById('lc-in').onkeydown=ev=>{if(ev.key==='Enter')go()};
+})}
+async function initServer(){
+ if(window.claude&&typeof window.claude.use==='function')return false;
+ if(!localStorage.getItem(SRV_CODE))await askCode();
+ samp=srvSample();col=srvCol();
+ try{
+  const snap=await Promise.race([col.get(),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),20000))]);
+  if(snap.empty){mode='cloud';save('profile','program','recipes','mind','habits','spirit',...Object.keys(S.months).map(m=>'m-'+m))}
+  else{const months={};let hasP=false,hasPr=false;S.mind=defaultMind();S.habits={list:[]};S.spirit={learned:[],duas:[]};
+   snap.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()||{}));if(d.id==='profile'){S.profile=v;hasP=true}else if(d.id==='program'){S.program=v;hasPr=true}else if(d.id==='recipes'){S.recipes=v}else if(d.id==='mind'){S.mind=Object.assign(defaultMind(),v)}else if(d.id==='habits'){S.habits=v}else if(d.id==='spirit'){S.spirit=v}else if(d.id.startsWith('m-'))months[d.id.slice(2)]=v});
+   S.months=months;if(!hasP)S.profile=defaultProfile();if(!hasPr)S.program=defaultProgram();mode='cloud';localSave()}
+ }catch(e){if(e&&e.code==='auth'){localStorage.removeItem(SRV_CODE);location.reload();return true}mode='cloud'}
+ render();return true;
 }
 
 /* ---------- calc ---------- */
@@ -1212,7 +1245,7 @@ function applyVoice(exId,text){
  ui.rest=Date.now()+90000;localSave();render();
  toast('انسجل: '+pairs.map((p,k)=>{const row=rows[i-pairs.length+k];return (row.w||0)+' كغ × '+(row.r||0)}).join('، '));
 }
-localLoad();route();initCloud();initDict();initSample();
+localLoad();route();initServer().then(u=>{if(!u){initCloud();initSample()}});initDict();
 })();
 </script>
 </body>
