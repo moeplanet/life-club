@@ -470,7 +470,11 @@ function srvCol(){return{
  doc:k=>({set:v=>srv({action:'put',key:k,value:v})}),
  get:async()=>{const {keys}=await srv({action:'list'});const docs=await Promise.all(keys.map(async k=>{const {value}=await srv({action:'get',key:k});return{id:k,data:()=>value}}));return{empty:!docs.length,docs}}
 }}
-function srvSample(){return{json:async(prompt)=>{let j;try{j=await srv({action:'parse',prompt,max:1500})}catch(e){if(e&&e.code==='quota')throw {code:'quota'};throw e}const m=String(j.text||'').match(/\{[\s\S]*\}/);if(!m)throw {code:'parse'};return JSON.parse(m[0])}}}
+function looseJSON(t){t=String(t||'');const i=t.indexOf('{');if(i<0)throw {code:'parse'};t=t.slice(i);const m=t.match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0])}catch(e){}}
+ const close=x=>{const st=[];let q=false,es=false;for(const ch of x){if(q){if(es)es=false;else if(ch==='\\')es=true;else if(ch==='"')q=false;continue}if(ch==='"')q=true;else if(ch==='{'||ch==='[')st.push(ch==='{'?'}':']');else if(ch==='}'||ch===']')st.pop()}return (q?'"':'')+st.reverse().join('')};
+ for(let k=t.length;k>1;k--){const c=t[k-1];if(c!==','&&c!=='}'&&c!==']'&&c!=='"'&&!/\d|e|l/.test(c))continue;const x=t.slice(0,c===','?k-1:k);try{return JSON.parse(x+close(x))}catch(e){}}
+ throw {code:'parse'}}
+function srvSample(){return{json:async(prompt)=>{let j;try{j=await srv({action:'parse',prompt,max:3000})}catch(e){if(e&&e.code==='quota')throw {code:'quota'};throw e}return looseJSON(j.text)}}}
 const AUTH_ERR={email:'الإيميل مو صحيح',weak:'كلمة السر لازم ٦ أحرف أو أكثر',exists:'هذا الإيميل مسجّل من قبل',login:'الإيميل أو كلمة السر غلط',unverified:'الحساب ما متأكد بعد، دزّينالك رمز جديد',code:'الرمز غلط',expired:'الرمز انتهى، اطلب رمز جديد',locked:'محاولات كثيرة، اطلب رمز جديد',nouser:'ما لگينا هذا الإيميل',wait:'الرجاء الانتظار دقيقة ثم المحاولة مرة ثانية',auth:'الرمز غلط'};
 function askCode(){return new Promise(res=>{
  const st={m:'login',email:'',name:'',busy:false,msg:'',ok:''};
