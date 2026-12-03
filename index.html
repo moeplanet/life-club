@@ -410,32 +410,67 @@ async function initCloud(){
 /* ---------- private server (Apps Script on Drive) — used outside Claude ---------- */
 const SRV='https://script.google.com/macros/s/AKfycby_KNrZL1PfW3dEobmWRmsUoNypNpHH6HJEsGpEi96kpLVDoqv0Inornn1oubeC4G8/exec';
 const SRV_CODE='lc-code';
-async function srv(body){const code=localStorage.getItem(SRV_CODE);const r=await fetch(SRV,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({code},body))});const j=await r.json();if(!j.ok)throw {code:j.error==='auth'?'auth':'unavailable',msg:j.error};return j}
+async function srv(body){const t=localStorage.getItem('lc-token'),code=localStorage.getItem(SRV_CODE);const r=await fetch(SRV,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign(t?{token:t}:{code},body))});const j=await r.json();if(!j.ok)throw {code:j.error==='auth'?'auth':(j.error||'unavailable'),msg:j.error};return j}
+async function srvPub(body){const r=await fetch(SRV,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});return r.json()}
 function srvCol(){return{
  doc:k=>({set:v=>srv({action:'put',key:k,value:v})}),
  get:async()=>{const {keys}=await srv({action:'list'});const docs=await Promise.all(keys.map(async k=>{const {value}=await srv({action:'get',key:k});return{id:k,data:()=>value}}));return{empty:!docs.length,docs}}
 }}
-function srvSample(){return{json:async(prompt)=>{const {text}=await srv({action:'parse',prompt,max:1500});const m=String(text||'').match(/\{[\s\S]*\}/);if(!m)throw {code:'parse'};return JSON.parse(m[0])}}}
+function srvSample(){return{json:async(prompt)=>{let j;try{j=await srv({action:'parse',prompt,max:1500})}catch(e){if(e&&e.code==='quota')throw {code:'quota'};throw e}const m=String(j.text||'').match(/\{[\s\S]*\}/);if(!m)throw {code:'parse'};return JSON.parse(m[0])}}}
+const AUTH_ERR={email:'الإيميل مو صحيح',weak:'كلمة السر لازم ٦ أحرف أو أكثر',exists:'هذا الإيميل عنده حساب، سجّل دخول',login:'الإيميل أو كلمة السر غلط',unverified:'الحساب ما متأكد بعد، دزّينالك رمز جديد',code:'الرمز غلط',expired:'الرمز انتهى، اطلب رمز جديد',locked:'محاولات كثيرة، اطلب رمز جديد',nouser:'ما لگينا هذا الإيميل',wait:'انتظر دقيقة وحاول مرة ثانية',auth:'الرمز غلط'};
 function askCode(){return new Promise(res=>{
- const w=document.createElement('div');w.id='lc-login';
- w.innerHTML=`<div style="position:fixed;inset:0;z-index:9999;background:#0C1F17;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl"><div style="width:100%;max-width:360px;background:#F6F1E4;border:2px solid #0C1F17;box-shadow:6px 6px 0 #FFD23F;padding:22px;font-family:'IBM Plex Sans Arabic',sans-serif"><div style="font-family:Lalezar,sans-serif;font-size:30px;color:#08784D;line-height:1.1">life<b style="color:#E0322B">.</b>club</div><div style="font-weight:700;margin:10px 0 14px;color:#0C1F17">اكتب رمز الدخول مالتك</div><input id="lc-in" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #0C1F17;font-size:16px;background:#fff" dir="ltr"><div id="lc-err" style="color:#E0322B;font-weight:700;min-height:22px;margin-top:6px;font-size:14px"></div><button id="lc-go" style="width:100%;padding:12px;border:2px solid #0C1F17;background:#08784D;color:#F6F1E4;font-family:Lalezar,sans-serif;font-size:20px;box-shadow:4px 4px 0 #0C1F17;cursor:pointer">دخول</button><div style="font-size:12px;color:#555;margin-top:10px">بياناتك تنحفظ بشكل خاص، وما يشوفها غيرك.</div></div></div>`;
- document.body.appendChild(w);
- const go=async()=>{const v=document.getElementById('lc-in').value.trim();if(!v)return;const e=document.getElementById('lc-err');e.textContent='لحظة…';localStorage.setItem(SRV_CODE,v);
-  try{const j=await srv({action:'ping'});localStorage.setItem('lc-user',j.user);w.remove();res(true)}
-  catch(x){localStorage.removeItem(SRV_CODE);e.textContent=x&&x.code==='auth'?'الرمز غلط':'ما گدرت أتصل، تأكد من الإنترنت'}};
- document.getElementById('lc-go').onclick=go;document.getElementById('lc-in').onkeydown=ev=>{if(ev.key==='Enter')go()};
+ const st={m:'login',email:'',name:'',busy:false,msg:'',ok:''};
+ const w=document.createElement('div');w.id='lc-login';document.body.appendChild(w);
+ const F=(id,label,type,v,dir)=>`<label style="display:block;font-weight:700;margin:8px 0 4px">${label}<input id="la-${id}" type="${type}" value="${esc(v||'')}" dir="${dir||'auto'}" autocomplete="${type==='password'?(st.m==='signup'||st.m==='reset'?'new-password':'current-password'):type==='email'?'email':'off'}" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border:2px solid #0C1F17;font-size:16px;background:#fff"></label>`;
+ const B=(act,label,c)=>`<button data-la="${act}" style="width:100%;margin-top:12px;padding:12px;border:2px solid #0C1F17;background:${c||'#08784D'};color:${c?'#0C1F17':'#F6F1E4'};font-family:Lalezar,sans-serif;font-size:20px;box-shadow:4px 4px 0 #0C1F17;cursor:pointer">${st.busy?'لحظة…':label}</button>`;
+ const L=(act,label)=>`<button data-la="${act}" style="background:none;border:0;color:#08784D;font-weight:700;text-decoration:underline;font-family:inherit;font-size:14px;margin-top:10px;cursor:pointer">${label}</button>`;
+ const tab=(m,l)=>`<button data-la="tab" data-m="${m}" style="flex:1;padding:10px;border:2px solid #0C1F17;background:${st.m===m?'#0C1F17':'#fff'};color:${st.m===m?'#FFD23F':'#0C1F17'};font-weight:700;font-family:inherit;font-size:15px">${l}</button>`;
+ const draw=()=>{let x='';
+  if(st.m==='login'||st.m==='signup')x=`<div style="display:flex;margin-bottom:10px">${tab('login','تسجيل دخول')}${tab('signup','حساب جديد')}</div>`+(st.m==='signup'?F('name','الاسم','text',st.name):'')+F('email','الإيميل','email',st.email,'ltr')+F('pw','كلمة السر','password','','ltr')+B(st.m,st.m==='login'?'دخول':'سوّي حساب')+`<div style="display:flex;justify-content:space-between;flex-wrap:wrap">${st.m==='login'?L('forgot','نسيت كلمة السر'):''}${L('code','عندي رمز دخول')}</div>`;
+  if(st.m==='verify')x=`<div style="font-weight:700">دزّينا رمز من ٦ أرقام على</div><div dir="ltr" style="font-weight:700;color:#08784D;margin:4px 0 6px">${esc(st.email)}</div><div style="font-size:13px;color:#555">إذا ما لگيته، شوف مجلد السبام.</div>`+F('code','رمز التأكيد','text','','ltr')+B('verify','تأكيد')+`<div style="display:flex;justify-content:space-between">${L('resend','دزّ الرمز مرة ثانية')}${L('tab_login','رجوع')}</div>`;
+  if(st.m==='forgot')x=`<div style="font-weight:700;margin-bottom:6px">نسيت كلمة السر</div>`+F('email','الإيميل','email',st.email,'ltr')+B('forgot','دزّلي رمز')+L('tab_login','رجوع');
+  if(st.m==='reset')x=`<div style="font-weight:700">دزّينا رمز على إيميلك إذا عنده حساب.</div>`+F('code','الرمز','text','','ltr')+F('pw','كلمة السر الجديدة','password','','ltr')+B('reset','غيّر كلمة السر')+L('tab_login','رجوع');
+  if(st.m==='code')x=`<div style="font-weight:700;margin-bottom:6px">الدخول برمز</div>`+F('lcode','رمز الدخول','password','','ltr')+B('code','دخول')+L('tab_login','رجوع');
+  w.innerHTML=`<div style="position:fixed;inset:0;z-index:9999;background:#0C1F17;overflow:auto;direction:rtl;font-family:'IBM Plex Sans Arabic',sans-serif"><div style="max-width:380px;margin:0 auto;padding:40px 20px"><div style="font-family:Lalezar,sans-serif;font-size:34px;color:#F6F1E4;margin-bottom:4px">life<b style="color:#E0322B">.</b>club</div><div style="color:#FFD23F;font-weight:700;margin-bottom:16px">نادي الحياة</div><div style="background:#F6F1E4;border:2px solid #0C1F17;box-shadow:6px 6px 0 #FFD23F;padding:20px;color:#0C1F17">${x}<div style="color:${st.ok?'#08784D':'#E0322B'};font-weight:700;min-height:22px;margin-top:8px;font-size:14px">${esc(st.ok||st.msg)}</div></div><div style="color:#F6F1E4;opacity:.7;font-size:12px;margin-top:14px">بياناتك تنحفظ بشكل خاص، وما يشوفها غيرك.</div></div></div>`;
+  const f=w.querySelector('input');if(f&&!f.value)f.focus()};
+ const v=id=>{const e=document.getElementById('la-'+id);return e?e.value.trim():''};
+ const done=(j)=>{localStorage.setItem('lc-token',j.token);localStorage.removeItem(SRV_CODE);localStorage.setItem('lc-user',j.user||'');localStorage.setItem('lc-ai',j.ai?'1':'0');w.remove();res(true)};
+ const run=async(a)=>{st.msg='';st.ok='';
+  if(v('email'))st.email=v('email').toLowerCase();if(v('name'))st.name=v('name');
+  st.busy=true;draw();let j={};
+  try{
+   if(a==='login'){j=await srvPub({action:'login',email:st.email,password:v('pw')});if(j.ok)return done(j);if(j.error==='unverified'){await srvPub({action:'resend',email:st.email});st.m='verify'}}
+   else if(a==='signup'){j=await srvPub({action:'signup',email:st.email,password:v('pw'),name:st.name});if(j.ok){st.m='verify';st.busy=false;draw();return}}
+   else if(a==='verify'){j=await srvPub({action:'verify',email:st.email,code:v('code')});if(j.ok)return done(j)}
+   else if(a==='resend'){j=await srvPub({action:'resend',email:st.email});if(j.ok)st.ok='دزّينا رمز جديد'}
+   else if(a==='forgot'){j=await srvPub({action:'forgot',email:st.email});if(j.ok){st.m='reset';st.busy=false;draw();return}}
+   else if(a==='reset'){j=await srvPub({action:'reset',email:st.email,code:v('code'),password:v('pw')});if(j.ok)return done(j)}
+   else if(a==='code'){const c=v('lcode');if(c){localStorage.setItem(SRV_CODE,c);localStorage.removeItem('lc-token');try{const p=await srv({action:'ping'});localStorage.setItem('lc-user',p.user);localStorage.setItem('lc-ai',p.ai?'1':'0');w.remove();return res(true)}catch(e){localStorage.removeItem(SRV_CODE);j={error:e&&e.code==='auth'?'auth':'net'}}}}
+   if(!j.ok&&j.error)st.msg=AUTH_ERR[j.error]||'صار خطأ، حاول مرة ثانية';
+  }catch(e){st.msg='ما گدرت أتصل، تأكد من الإنترنت'}
+  st.busy=false;draw()};
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-la]');if(!b||st.busy)return;const a=b.dataset.la;
+  if(v('email'))st.email=v('email').toLowerCase();if(v('name'))st.name=v('name');
+  if(a==='tab'){st.m=b.dataset.m;st.msg='';st.ok='';draw();return}
+  if(a==='tab_login'){st.m='login';st.msg='';st.ok='';draw();return}
+  if(a==='forgot'&&st.m!=='forgot'){st.m='forgot';st.msg='';draw();return}
+  if(a==='code'&&st.m!=='code'){st.m='code';st.msg='';draw();return}
+  run(a)});
+ w.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=w.querySelector('[data-la]:not([data-la=tab]):not([data-la=tab_login])');const main=[...w.querySelectorAll('[data-la]')].find(x=>x.style.fontFamily.includes('Lalezar'));if(main)main.click()}});
+ draw();
 })}
+function logout(){const t=localStorage.getItem('lc-token');if(t)srv({action:'logout'}).catch(()=>{});['lc-token',SRV_CODE,'lc-user','lc-ai',LS].forEach(k=>localStorage.removeItem(k));location.reload()}
 async function initServer(){
  if(window.claude&&typeof window.claude.use==='function')return false;
- if(!localStorage.getItem(SRV_CODE))await askCode();
- samp=srvSample();col=srvCol();
+ if(!localStorage.getItem(SRV_CODE)&&!localStorage.getItem('lc-token'))await askCode();
+ col=srvCol();samp=localStorage.getItem('lc-ai')==='1'?srvSample():null;srv({action:'ping'}).then(p=>{const a=p.ai?'1':'0';if(a!==localStorage.getItem('lc-ai')){localStorage.setItem('lc-ai',a);samp=p.ai?srvSample():null;render()}}).catch(()=>{});
  try{
   const snap=await Promise.race([col.get(),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),20000))]);
   if(snap.empty){mode='cloud';save('profile','program','recipes','mind','habits','spirit',...Object.keys(S.months).map(m=>'m-'+m))}
   else{const months={};let hasP=false,hasPr=false;S.mind=defaultMind();S.habits={list:[]};S.spirit={learned:[],duas:[]};
    snap.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()||{}));if(d.id==='profile'){S.profile=v;hasP=true}else if(d.id==='program'){S.program=v;hasPr=true}else if(d.id==='recipes'){S.recipes=v}else if(d.id==='mind'){S.mind=Object.assign(defaultMind(),v)}else if(d.id==='habits'){S.habits=v}else if(d.id==='spirit'){S.spirit=v}else if(d.id.startsWith('m-'))months[d.id.slice(2)]=v});
    S.months=months;if(!hasP)S.profile=defaultProfile();if(!hasPr)S.program=defaultProgram();mode='cloud';localSave()}
- }catch(e){if(e&&e.code==='auth'){localStorage.removeItem(SRV_CODE);location.reload();return true}mode='cloud'}
+ }catch(e){if(e&&e.code==='auth'){localStorage.removeItem(SRV_CODE);localStorage.removeItem('lc-token');location.reload();return true}mode='cloud'}
  render();return true;
 }
 
@@ -598,6 +633,7 @@ function viewMe(){
  let h=header('أنا');
  {const sb=stats(),gb=BADGES.filter(b=>sb[b[3]]>=b[4]).length;h+=hero('me',['أنا'],gb+' / '+BADGES.length+' شارة');}
  h+=`<div class="card butter"><div class="row between"><h3 style="margin:0">تخصيص التطبيق</h3><button class="btn sm" data-act="setup">غيّري</button></div><div class="small">الأقسام وإضافات روحي.</div></div>`;
+ if(!window.claude)h+=`<div class="card"><div class="row between"><div><h3 style="margin:0">الحساب</h3><div class="small muted" dir="auto">${esc(localStorage.getItem('lc-user')||'')}</div></div><button class="btn sm" data-act="logout">تسجيل خروج</button></div></div>`;
  h+=`<div class="card"><h3>بياناتي</h3><div class="seg" role="group" aria-label="الجنس"><button class="${p.sex==='f'?'on':''}" data-act="pf" data-k="sex" data-id="f">أنثى</button><button class="${p.sex==='m'?'on':''}" data-act="pf" data-k="sex" data-id="m">ذكر</button></div>
  <div class="grid3"><label class="field">العمر<input type="number" inputmode="numeric" id="p-age" value="${esc(p.age)}"></label><label class="field">الطول (سم)<input type="number" inputmode="numeric" id="p-height" value="${esc(p.height)}"></label><label class="field">الوزن (كغ)<input type="number" inputmode="decimal" step="0.1" id="p-weight" value="${esc(p.weight)}"></label></div>
  <label class="field">النشاط اليومي<select id="p-activity">${[[1.2,'قليل جداً (مكتب، بدون رياضة)'],[1.375,'خفيف (٣ تمارين بالأسبوع)'],[1.55,'متوسط (٣-٥ تمارين + حركة)'],[1.725,'عالي (تمرين يومي)']].map(([v,l])=>`<option value="${v}" ${+p.activity===v?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -945,7 +981,7 @@ function viewReport(){if(!ui.rWeek)ui.rWeek=weekStart(today());const ws=ui.rWeek
 
 /* ---------- sheets ---------- */
 const SHEETS={
- dayvoice(s){return `<div class="row between"><h2>سجّلي يومج</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div><label class="field">${s.fromMic?'هذا اللي سمعته، صلّحي أي كلمة إذا تحتاج':(dict&&!dictOff?'اكتبي عن يومج بكلامج':'احچي بمايك الكيبورد (اضغطي على الخانة ثم أيقونة المايك بالكيبورد) أو اكتبي')}<textarea id="dv-t" style="min-height:160px" placeholder="مثلاً: اليوم أكلت وجبة الفطور، سويت نشاطي الرياضي، مزاجي جيد، وسويت ٣ أعمال خير">${esc(s.text||'')}</textarea></label>${samp?'':`<div class="note">التحليل يحتاج تفتحين التطبيق من Claude.</div>`}<div id="dv-err" class="small" style="color:var(--rec);font-weight:700"></div><button class="btn pink block" data-act="dayparse" ${samp?'':'disabled style="opacity:.5"'}>${ui.dvBusy?'يحلل…':'وزّعي على الأقسام'}</button>`},
+ dayvoice(s){return `<div class="row between"><h2>سجّلي يومج</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div><label class="field">${s.fromMic?'هذا اللي سمعته، صلّحي أي كلمة إذا تحتاج':(dict&&!dictOff?'اكتبي عن يومج بكلامج':'احچي بمايك الكيبورد (اضغطي على الخانة ثم أيقونة المايك بالكيبورد) أو اكتبي')}<textarea id="dv-t" style="min-height:160px" placeholder="مثلاً: اليوم أكلت وجبة الفطور، سويت نشاطي الرياضي، مزاجي جيد، وسويت ٣ أعمال خير">${esc(s.text||'')}</textarea></label>${samp?'':`<div class="note">التحليل الذكي مو مفعّل لحسابج. تگدرين تسجّلين يومج من الأقسام مباشرة.</div>`}<div id="dv-err" class="small" style="color:var(--rec);font-weight:700"></div><button class="btn pink block" data-act="dayparse" ${samp?'':'disabled style="opacity:.5"'}>${ui.dvBusy?'يحلل…':'وزّعي على الأقسام'}</button>`},
  dayreview(s){const it=ui.dvItems||[];return `<div class="row between"><h2>هذا اللي فهمته</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div>${ui.dvSum?`<div class="note">${esc(ui.dvSum)}</div>`:''}${it.length?`<div class="card"><div class="list">${it.map((x,i)=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-dvi="${i}" checked style="width:24px;height:24px;accent-color:var(--green);flex:none"><div class="grow">${esc(x.label)}</div></label>`).join('')}</div></div><div class="small muted">شيلي العلامة عن أي شي مو صحيح.</div><button class="btn pink block" data-act="daysave">${I.check} حفظ بسجل اليوم</button>`:`<div class="empty">ما لگيت شي أسجله من الكلام. جربي تذكرين الأكل أو التمرين أو المزاج.</div>`}<button class="btn ghost block" data-act="daytype">رجوع للنص</button>`},
  name(s){const [n,m]=NAMES[s.id],ok=spiritData().learned.includes(s.id);
   return `<div class="row between"><span class="chip butter">الاسم ${s.id+1} من 99</span><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div><div style="text-align:center;padding:14px 0"><div style="font-family:var(--display);font-size:64px;line-height:1.25">${n}</div><div style="font-size:19px;margin-top:8px">${m}</div>${NO_CALL.has(n)?'':`<div class="small muted" style="margin-top:10px">«${callName(n)}»</div>`}</div><div class="row" style="gap:10px"><button class="icon-btn" data-act="nm" data-id="${(s.id+98)%99}" aria-label="الاسم السابق">${I.prev}</button><button class="btn ${ok?'ghost':'pink'}" style="flex:1" data-act="nmlearn" data-id="${s.id}">${ok?'شيلي علامة الحفظ':I.check+' حفظته'}</button><button class="icon-btn" data-act="nm" data-id="${(s.id+1)%99}" aria-label="الاسم التالي">${I.next}</button></div>`},
@@ -1119,7 +1155,7 @@ function viewAdhkar(){const k=ui.adk||(new Date().getHours()<15?'m':'e'),L=ADK[k
 /* ---------- onboarding ---------- */
 function openSetup(){
  const p=S.profile,cur=JSON.parse(JSON.stringify(setup()));
- const st={i:0,name:p.name||'',sex:p.sex||'',goal:p.goal||'lose',age:p.isDefault?'':p.age,height:p.isDefault?'':p.height,weight:p.isDefault?'':p.weight,secs:cur.secs,gad:cur.gad};
+ const st={i:0,name:p.name||localStorage.getItem('lc-user')||'',sex:p.setup?p.sex:'',goal:p.goal||'lose',age:p.isDefault?'':p.age,height:p.isDefault?'':p.height,weight:p.isDefault?'':p.weight,secs:cur.secs,gad:cur.gad};
  const w=document.createElement('div');w.id='lc-setup';document.body.appendChild(w);
  const box=(inner)=>`<div style="position:fixed;inset:0;z-index:9998;background:#0C1F17;overflow:auto;direction:rtl;font-family:'IBM Plex Sans Arabic',sans-serif"><div style="max-width:420px;margin:0 auto;padding:28px 20px"><div class="row between" style="margin-bottom:14px"><div style="font-family:Lalezar,sans-serif;font-size:28px;color:#F6F1E4">life<b style="color:#E0322B">.</b>club</div><div style="color:#FFD23F;font-weight:700">${st.i+1} / 4</div></div><div style="background:#F6F1E4;border:2px solid #0C1F17;box-shadow:6px 6px 0 #FFD23F;padding:20px;color:#0C1F17">${inner}</div></div></div>`;
  const opt=(on,act,id,label)=>`<button data-su="${act}" data-id="${id}" style="padding:12px 10px;border:2px solid #0C1F17;background:${on?'#08784D':'#fff'};color:${on?'#F6F1E4':'#0C1F17'};font-weight:700;font-family:inherit;font-size:15px;box-shadow:${on?'3px 3px 0 #0C1F17':'none'};cursor:pointer">${label}</button>`;
@@ -1188,6 +1224,7 @@ const A={
  adkset(el){ui.adk=el.dataset.id;render()},
  adk(el){const k=ui.adk||(new Date().getHours()<15?'m':'e'),i=+el.dataset.id,d=dayW(today());d.adk=d.adk||{};d.adk[k]=d.adk[k]||{};const n=ADK[k][i][1];d.adk[k][i]=Math.min(n,(d.adk[k][i]||0)+1);buzz();saveDay(today());render()},
  setup(){openSetup()},
+ logout(){ask('تسجيل خروج','تريدين تطلعين من حسابج؟ بياناتج محفوظة بالسيرفر.','اطلعي',logout)},
  start(el){const d=S.program.days.find(x=>x.id===el.dataset.id);if(!d)return;if(ui.session&&ui.session.day!==d.id){ask('عندك تمرين شغّال','تبدين تمرين جديد؟ التمرين الحالي ما ينحفظ.','ابدئي الجديد',()=>{ui.session=null;A.start(el)});return}
   if(!ui.session){const sets={};d.ex.forEach(e=>{sets[e.id]=Array.from({length:+e.sets||3},()=>({w:'',r:'',done:false}))});ui.session={day:d.id,date:today(),sets,t:Date.now()};localSave()}
   location.hash='#body-train';if(ui.tab==='body-train')render()},
@@ -1211,7 +1248,7 @@ const A={
  async dayparse(){const t=val('dv-t');if(!t){document.getElementById('dv-err').textContent='اكتبي أو احچي شي أول';return}
   if(!samp||ui.dvBusy)return;ui.dvText=t;ui.dvBusy=true;renderLayer();
   try{const o=await askDay(t);ui.dvItems=dayItems(o||{});ui.dvSum=o&&o.summary?String(o.summary).slice(0,200):'';ui.dvBusy=false;openSheet({type:'dayreview'})}
-  catch(e){ui.dvBusy=false;openSheet({type:'dayvoice',text:t});const er=document.getElementById('dv-err');if(er)er.textContent=e&&e.code==='rate_limited'?'كثرت الطلبات، جربي بعد شوية':e&&e.code==='not_granted'?'لازم توافقين على استخدام Claude بالتطبيق':'ما گدرت أحلل الكلام، جربي مرة ثانية'}},
+  catch(e){ui.dvBusy=false;openSheet({type:'dayvoice',text:t});const er=document.getElementById('dv-err');if(er)er.textContent=e&&e.code==='quota'?'خلصتي حد التحليل لليوم، باجر يرجع':e&&e.code==='no_ai'?'التحليل الذكي مو مفعّل لحسابج':e&&e.code==='rate_limited'?'كثرت الطلبات، جربي بعد شوية':e&&e.code==='not_granted'?'لازم توافقين على استخدام Claude بالتطبيق':'ما گدرت أحلل الكلام، جربي مرة ثانية'}},
  daysave(){const t=today(),d=dayW(t),it=ui.dvItems||[];ui.dvW=false;let n=0;
   document.querySelectorAll('[data-dvi]').forEach(cb=>{if(cb.checked){const x=it[+cb.dataset.dvi];if(x){x.fn(d,t);n++}}});
   (d.voice=d.voice||[]).push({t:(ui.dvText||'').slice(0,1500),s:ui.dvSum||'',at:Date.now()});
