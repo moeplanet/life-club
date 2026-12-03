@@ -186,7 +186,7 @@ svg.chart text{font-family:var(--body);font-size:11px;fill:var(--muted)}
 <div class="app" id="app"></div>
 <nav class="nav" id="nav" aria-label="التنقل"></nav>
 <div id="layer"></div>
-<script src="i18n-en.js?v=20261203172236"></script>
+<script src="i18n-en.js?v=20261203180152"></script>
 <script>
 (function(){
 'use strict';
@@ -511,7 +511,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261203172236';
+const APP_VER='20261203180152';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -522,7 +522,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -1170,7 +1170,7 @@ async function initSample(){try{if(!window.claude||typeof window.claude.use!=='f
 function dayPrompt(text){
  const sk=(S.mind.skills||[]).map(x=>({id:x.id,name:x.n})),hb=(S.habits.list||[]).map(x=>({id:x.id,name:x.name,section:SECS[x.sec]?SECS[x.sec].name:x.sec}));
  const rc=(S.recipes.list||[]).map(x=>({name:x.name,k:x.k,p:x.p,c:x.c,f:x.f}));
- return `You turn a ${isM()?'man':'woman'}'s spoken ${isEN()?'English (maybe mixed with Arabic)':'Arabic (Iraqi dialect)'} report of ${isM()?'his':'her'} day into JSON for her personal tracking app. Today is ${today()}.
+ return `You turn a ${isM()?'man':'woman'}'s spoken report (Iraqi Arabic and/or English, often mixed in one sentence) of ${isM()?'his':'her'} day into JSON for her personal tracking app. Today is ${today()}.
 Return ONLY one JSON object, no prose, exactly these keys:
 {"food":[{"n":"meal name in ${isEN()?'English':'Arabic'}","k":kcal,"p":protein_g,"c":carbs_g,"f":fat_g}],"workout":true|null,"mood":{"v":1-5|null,"s":1-5|null,"tags":[]},"good":[{"k":"type","t":"short detail"}],"habits":["habit id"],"dua":true|null,"sleep":{"h":hours,"q":1-5|null}|null,"read":pages|null,"focus":minutes|null,"skills":[{"id":"skill id","min":minutes}],"tasbih":{"name":count},"grat":["thing"],"journal":"text"|null,"weight":kg|null,"money":[{"a":amount_in_IQD,"t":"out|in","c":"category","n":"short Arabic note"}],"summary":"one short warm sentence in Iraqi Arabic, addressing the user as ${isM()?'masculine':'feminine'}, listing what was logged"}
 Rules:
@@ -1225,7 +1225,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.3.3';
+const APP_SEMVER='1.3.4';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
@@ -1369,7 +1369,7 @@ function render(){
 }
 function renderLayer(){
  let h=sheetHtml();
- if(dictState!=='idle'){h+=`<div class="voice" role="status"><span class="pulse" aria-hidden="true"></span><div style="flex:1;min-width:0"><div style="font-weight:700">${dictState==='starting'?'يجهز المايك…':dictState==='finishing'?'يكمّل…':(dictEx==='__day__'?'أسمعج… احچي عن يومج':'أسمعج… قولي الوزن والعدّات')}</div><div class="live" id="dict-live"></div></div><button class="btn pink sm" data-act="micstop">تم</button></div>`}
+ if(dictState!=='idle'){h+=`<div class="voice" role="status"><span class="pulse" aria-hidden="true"></span><div style="flex:1;min-width:0"><div style="font-weight:700">${dictState==='starting'?'يجهز المايك…':dictState==='finishing'?'يكمّل…':(dictEx==='__day__'?'أسمعج… احچي عن يومج':'أسمعج… قولي الوزن والعدّات')}</div><div class="live" id="dict-live"></div></div><button class="chip" data-act="miclang" data-notr style="border:2px solid var(--ink);font-weight:800;min-width:44px" aria-label="لغة المايك">${micLang()==='en'?'EN':'ع'}</button><button class="btn pink sm" data-act="micstop">تم</button></div>`}
  else if(ui.rest>Date.now()){const s=Math.ceil((ui.rest-Date.now())/1000);h+=`<div class="timer" role="status">راحة <span class="num" id="rest-n">${Math.floor(s/60)}:${pad(s%60)}</span><button class="chip" style="border:0;background:var(--ink);color:#F6F1E4" data-act="skiprest">تخطي</button></div>`}
  if(ui.toast)h+=`<div class="toast" role="status">${esc(ui.toast)}</div>`;
  if(!ui.sheet&&dictState==='idle'&&!(ui.rest>Date.now())&&!ui.session)h+=`<button class="fab" data-act="${dict&&!dictOff?'daymic':'daytype'}" aria-label="سجّلي يومج">${I.mic}</button>`;
@@ -1422,7 +1422,7 @@ const A={
   ui.session=null;ui.rest=0;save('m-'+ymOf(s.date));render();toast('انحفظ التمرين. عاشت إيدج')},
  daymic(){if(!dict){A.daytype();return}if(dictState!=='idle'){dict.stop().catch(()=>{});return}
   dictEx='__day__';dictText='';dictPartial='';
-  dict.start(noLang?undefined:{language:isEN()?'en':'ar'}).catch(err=>{const c=err&&err.code;if(c==='stopped')return;dictEx=null;
+  dict.start(noLang?undefined:{language:micLang()}).catch(err=>{const c=err&&err.code;if(c==='stopped')return;dictEx=null;
    if(c==='unavailable'){if(!noLang){noLang=true;toast('جربي المايك مرة ثانية')}else{dictOff=true;render();A.daytype()}}
    else if(c==='not_granted'){dictOff=true;render();A.daytype()}
    else if(c!=='dismissed')toast('صار خطأ بالمايك، جربي مرة ثانية')})},
@@ -1438,11 +1438,12 @@ const A={
  savemeals(){const m={};Object.keys(MEALS_DEF).forEach(k=>{const v=Math.round(num('ml-'+k));if(v>0)m[k]=v});S.profile.meals=m;save('profile');toast('انحفظت')},
  mic(el){if(!dict)return;if(dictState!=='idle'){dict.stop().catch(()=>{});return}
   dictEx=el.dataset.id;dictText='';dictPartial='';
-  dict.start(noLang?undefined:{language:isEN()?'en':'ar'}).catch(err=>{const c=err&&err.code;if(c==='stopped')return;dictEx=null;
+  dict.start(noLang?undefined:{language:micLang()}).catch(err=>{const c=err&&err.code;if(c==='stopped')return;dictEx=null;
    if(c==='unavailable'){if(!noLang){noLang=true;toast('جربي المايك مرة ثانية')}else{dictOff=true;toast('التسجيل الصوتي مو متوفر بهذا المتصفح');render()}}
    else if(c==='not_granted'){dictOff=true;toast('المايك مو مسموح. تكدرين تفعّليه من صلاحيات الصفحة');render()}
    else if(c==='dismissed'){}
    else toast('صار خطأ بالمايك، جربي مرة ثانية')})},
+ miclang(){const l=micLang()==='en'?'ar':'en';try{localStorage.setItem('lc-mic-lang',l)}catch(e){}if(dict&&dict.setLang)dict.setLang(l);renderLayer();toast(l==='en'?'المايك صار يسمع إنجليزي':'المايك صار يسمع عربي')},
  micstop(){if(dict)dict.stop().catch(()=>{})},
  guide(el){openSheet({type:'guide',id:el.dataset.id})},
  lang(el){applyLang(el.dataset.id);location.reload()},
@@ -1516,23 +1517,33 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet)closeSheet()});
 
 function liveText(){const el=document.getElementById('dict-live');if(el)el.textContent=(dictText+' '+dictPartial).trim()||'مثلاً: عشرين كيلو عشر عدات'}
-function mkDict(){const L={p:[],f:[],s:[]},emit=(k,v)=>L[k].forEach(f=>{try{f(v)}catch(e){}});let on=false,last='',stopReq=false;
- const lang=o=>o&&o.language==='en'?'en-US':'ar-IQ';
- const finish=reason=>{if(!on)return;on=false;if(last){emit('f',{text:last});last=''}emit('s',{state:'idle',reason})};
+function micLang(){try{return localStorage.getItem('lc-mic-lang')||(isEN()?'en':'ar')}catch(e){return 'ar'}}
+function mkDict(){const L={p:[],f:[],s:[]},emit=(k,v)=>L[k].forEach(f=>{try{f(v)}catch(e){}});let on=false,acc='',last='',stopReq=false,fails=0,t0=0;
+ const lang=o=>o&&o.language==='en'?'en-US':'ar-IQ',txt=()=>(acc+' '+last).trim();
+ const finish=reason=>{if(!on)return;on=false;const t=txt();acc='';last='';if(t)emit('f',{text:t});emit('s',{state:'idle',reason})};
  const C=window.Capacitor,N=C&&C.isNativePlatform&&C.isNativePlatform()?((C.Plugins&&C.Plugins.SpeechRecognition)||(C.registerPlugin&&C.registerPlugin('SpeechRecognition'))):null;
- if(N){let wired=false;const wire=()=>{if(wired)return;wired=true;N.addListener('partialResults',d=>{const t=(d&&d.matches&&d.matches[0])||'';last=t;emit('p',{text:t})});N.addListener('listeningState',d=>{if(d&&d.status==='stopped')finish('stopped')})};
+ if(N){let wired=false,lng='ar-IQ';
+  const go=()=>N.start({language:lng,maxResults:1,partialResults:true,popup:false}).then(()=>{fails=0}).catch(()=>{if(!on)return;if(++fails>4||stopReq)finish('stopped');else setTimeout(()=>{if(on&&!stopReq)go()},300)});
+  const wire=()=>{if(wired)return;wired=true;
+   N.addListener('partialResults',d=>{const t=(d&&d.matches&&d.matches[0])||'';if(t){last=t;emit('p',{text:txt()})}});
+   N.addListener('listeningState',d=>{if(!d||d.status!=='stopped'||!on)return;if(last){acc=(acc+' '+last).trim();last=''}
+    if(stopReq||Date.now()-t0>180000)finish(stopReq?'stopped':'time_limit');else setTimeout(()=>{if(on&&!stopReq)go()},150)})};
   return {onPartial:f=>L.p.push(f),onFinal:f=>L.f.push(f),onState:f=>L.s.push(f),
    async start(o){wire();const av=await N.available().catch(()=>({available:false}));if(!av.available){const e=new Error('u');e.code='unavailable';throw e}
     let pm=await N.checkPermissions().catch(()=>({}));if(pm.speechRecognition!=='granted')pm=await N.requestPermissions().catch(()=>({}));if(pm.speechRecognition!=='granted'){const e=new Error('n');e.code='not_granted';throw e}
-    last='';on=true;emit('s',{state:'listening'});await N.start({language:lang(o),maxResults:1,partialResults:true,popup:false})},
-   async stop(){try{await N.stop()}catch(e){}finish('stopped')}}}
+    lng=lang(o);acc='';last='';stopReq=false;fails=0;t0=Date.now();on=true;emit('s',{state:'listening'});go()},
+   setLang(l){lng=lang({language:l});if(on){N.stop().catch(()=>{})}},
+   async stop(){stopReq=true;try{await N.stop()}catch(e){}setTimeout(()=>finish('stopped'),400)}}}
  const W=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(W){let r=null;return {onPartial:f=>L.p.push(f),onFinal:f=>L.f.push(f),onState:f=>L.s.push(f),
-   async start(o){r=new W();r.lang=lang(o);r.interimResults=true;r.continuous=true;let fin='';
-    r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=(fin?' ':'')+x[0].transcript;else it+=x[0].transcript}last=(fin+' '+it).trim();emit('p',{text:last})};
-    r.onerror=e=>{if(e.error==='not-allowed'){on=false;emit('s',{state:'idle',reason:'error'});dictOff=true}};
-    r.onend=()=>finish('stopped');last='';on=true;emit('s',{state:'listening'});r.start()},
-   async stop(){try{r&&r.stop()}catch(e){finish('stopped')}}}}
+ if(W){let r=null,lng='ar-IQ';
+  const go=()=>{r=new W();r.lang=lng;r.interimResults=true;r.continuous=true;
+   r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)acc=(acc+' '+x[0].transcript).trim();else it+=x[0].transcript}last=it;emit('p',{text:txt()})};
+   r.onerror=e=>{if(e.error==='not-allowed'){stopReq=true;dictOff=true}};
+   r.onend=()=>{if(last){acc=(acc+' '+last).trim();last=''}if(stopReq||Date.now()-t0>180000)finish('stopped');else setTimeout(()=>{if(on&&!stopReq)try{go()}catch(e){finish('stopped')}},150)};r.start()};
+  return {onPartial:f=>L.p.push(f),onFinal:f=>L.f.push(f),onState:f=>L.s.push(f),
+   async start(o){lng=lang(o);acc='';last='';stopReq=false;t0=Date.now();on=true;emit('s',{state:'listening'});go()},
+   setLang(l){lng=lang({language:l});if(on&&r){try{r.stop()}catch(e){}}},
+   async stop(){stopReq=true;try{r&&r.stop()}catch(e){finish('stopped')}}}}
  return null}
 async function initDict(){try{let d=null;if(window.claude&&typeof window.claude.use==='function')d=await window.claude.use('dictation');if(!d)d=mkDict();if(!d)return;dict=d;
  d.onPartial(({text})=>{dictPartial=text||'';liveText()});
