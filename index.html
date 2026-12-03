@@ -477,6 +477,12 @@ async function initServer(){
 }
 
 
+
+/* ---------- web version check (beats WebView cache) ---------- */
+const APP_VER='202612031300';
+async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
+ const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
+ const b=document.createElement('div');b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:rtl;background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">نسخة جديدة من التطبيق جاهزة</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">حدّث</a></div>`;document.body.appendChild(b)}catch(e){}}
 /* ---------- APK update check ---------- */
 async function checkApkUpdate(){try{const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);if(!m)return;const cur=+m[1];
  const r=await fetch('https://api.github.com/repos/moeplanet/life-club/releases/latest',{cache:'no-store'});const j=await r.json();const n=+String(j.tag_name||'').replace(/\D/g,'');
@@ -1356,7 +1362,7 @@ function applyVoice(exId,text){
  ui.rest=Date.now()+90000;localSave();render();
  toast('انسجل: '+pairs.map((p,k)=>{const row=rows[i-pairs.length+k];return (row.w||0)+' كغ × '+(row.r||0)}).join('، '));
 }
-localLoad();route();initServer().then(async u=>{if(!u){await initCloud();initSample()}if(!S.profile.setup)openSetup();setTimeout(checkApkUpdate,2500)});initDict();
+localLoad();route();initServer().then(async u=>{if(!u){await initCloud();initSample()}if(!S.profile.setup)openSetup();setTimeout(checkApkUpdate,2500);setTimeout(checkWebUpdate,1500)});initDict();
 })();
 </script>
 </body>
