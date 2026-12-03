@@ -190,7 +190,7 @@ svg.chart text{font-family:var(--body);font-size:11px;fill:var(--muted)}
 <div class="app" id="app"></div>
 <nav class="nav" id="nav" aria-label="التنقل"></nav>
 <div id="layer"></div>
-<script src="i18n-en.js?v=20261203182200"></script>
+<script src="i18n-en.js?v=20261203183127"></script>
 <script>
 (function(){
 'use strict';
@@ -516,7 +516,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261203182200';
+const APP_VER='20261203183127';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -527,7 +527,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -1234,7 +1234,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.3.6';
+const APP_SEMVER='1.3.7';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
@@ -1558,12 +1558,12 @@ ${coachCtx()}`}
 let coBusy=false;
 async function coachSend(txt){txt=String(txt||'').trim();if(!txt||coBusy)return;const L=coachMsgs();L.push({r:'user',t:txt});coachSave(L);ui.coIn='';coBusy=true;render();coScroll();
  try{let msgs=L.slice(-20).map(m=>({role:m.r,content:m.t}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();
-  const j=await srv({action:'coach',system:coachSystem(),messages:msgs});if(!j||!j.ok)throw {code:j&&j.error};L.push({r:'assistant',t:String(j.text||'').trim()});coachSave(L)}
+  const j=await srv({action:'coach',system:coachSystem(),messages:msgs});if(!j||!j.ok)throw {code:j&&j.error};if(j.kn)ui.knUrl=j.kn;L.push({r:'assistant',t:String(j.text||'').trim()});coachSave(L)}
  catch(e){const c=e&&e.code;toast(c==='no_ai'?'التحليل الذكي مو مفعّل لحسابج':c==='quota'?'وصلتي حد المحادثة لليوم':'ما گدرت أوصل للمدرب، جربي مرة ثانية')}
  coBusy=false;render();coScroll()}
 function coScroll(){setTimeout(()=>{const e=document.getElementById('co-end');if(e)e.scrollIntoView({block:'end'})},60)}
-function viewCoach(){let h=header('مدربي');const L=coachMsgs();
- h+=`<div class="small muted" style="margin:-6px 0 10px">مدرب، وأخصائي تغذية، ومساعد نفسي. يعرف أكلج وتمرينج ونومج ومزاجج من التطبيق.</div>`;
+function viewCoach(){let h=header('مدربي');const L=coachMsgs();if(ui.knUrl===undefined){ui.knUrl='';srv({action:'kninfo'}).then(j=>{if(j&&j.kn){ui.knUrl=j.kn;if(ui.tab==='coach')render()}}).catch(()=>{})}
+ h+=`<div class="small muted" style="margin:-6px 0 10px">مدرب، وأخصائي تغذية، ومساعد نفسي. يعرف أكلج وتمرينج ونومج ومزاجج من التطبيق.</div>${ui.knUrl?`<a class="chip" href="${esc(ui.knUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink);display:inline-flex;width:max-content;margin-bottom:10px">${I.edit} معلومات وقواعد المدرب</a>`:''}`;
  if(!L.length)h+=`<div class="card"><div style="font-weight:700;margin-bottom:8px">جربي تسألين:</div><div class="row wrap" style="gap:6px">${['شنو آكل اليوم حتى أكمل البروتين؟','شلون كان أسبوعي؟','تعبانة اليوم، أتمرن لو أرتاح؟','ليش مزاجي نازل هالأيام؟'].map(q=>`<button class="chip" data-act="coq" data-id="${esc(q)}">${q}</button>`).join('')}</div></div>`;
  h+=`<div class="co-list">${L.map(m=>`<div class="co ${m.r==='user'?'me':'ai'}" ${m.r==='user'?'':'data-notr'}>${esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')}${coBusy?'<div class="co ai"><span class="dots">…</span></div>':''}<div id="co-end"></div></div>`;
  h+=`<div class="co-bar"><textarea id="co-in" rows="1" placeholder="اكتبي لمدربج…" data-act-input="coin">${esc(ui.coIn||'')}</textarea><button class="icon-btn" data-act="comic" aria-label="احچي بالمايك">${I.mic}</button><button class="btn pink sm" data-act="cosend" ${coBusy?'disabled':''}>إرسال</button></div>`;
