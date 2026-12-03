@@ -120,6 +120,8 @@ html[dir=ltr] .flipx{transform:scaleX(-1)}html[dir=ltr] .fab{left:auto;right:max
 .bar i{display:block;height:100%;border-radius:999px}
 .empty{text-align:center;padding:26px 12px;color:var(--muted);font-weight:500}
 .rcp{background:var(--card);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px;border:0;text-align:right;width:100%}
+.rcp.ph{padding:0;overflow:hidden;position:relative;aspect-ratio:3/4;justify-content:flex-end;color:#F6F1E4}.rcp.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rcp.ph .cap{position:relative;display:flex;flex-direction:column;gap:2px;padding:40px 12px 12px;background:linear-gradient(transparent,rgba(12,31,23,.92))}
+.rimg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;border:2px solid var(--ink);display:block}
 .rcp .badge{width:52px;height:52px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none}
 .fab{position:fixed;z-index:21;bottom:96px;left:max(16px,calc(50% - 280px));width:64px;height:64px;border-radius:50%;border:2px solid var(--ink);background:var(--pink);color:var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;align-items:center;justify-content:center}
 .fab svg{width:28px;height:28px}
@@ -184,7 +186,7 @@ svg.chart text{font-family:var(--body);font-size:11px;fill:var(--muted)}
 <div class="app" id="app"></div>
 <nav class="nav" id="nav" aria-label="التنقل"></nav>
 <div id="layer"></div>
-<script src="i18n-en.js?v=20261203142331"></script>
+<script src="i18n-en.js?v=20261203143116"></script>
 <script>
 (function(){
 'use strict';
@@ -222,6 +224,11 @@ const EQ={m:'جهاز',d:'دمبل',c:'كيبل',b:'بار',w:'وزن الجسم
 const REG={up:['chest','delts','rearDelts','lats','upperBack','traps','biceps','triceps','forearms'],lo:['glutes','quads','hamstrings','abductors','adductors','calves'],core:['abs','lowerBack'],cardio:['cardio']};
 const REGN={up:'علوي',lo:'سفلي',core:'البطن والظهر',cardio:'كارديو'};
 const XBY={};XL.forEach(x=>XBY[x.ar]=x);
+function shrinkImg(file,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const W=480,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.src=fr.result};fr.readAsDataURL(file)}
+const RF=['r-name','r-serv','r-k','r-p','r-c','r-f','r-ing','r-steps'];let rKeep=null;
+function keepRecipeForm(){rKeep={};RF.forEach(k=>{const e=document.getElementById(k);if(e)rKeep[k]=e.value})}
+function restoreRecipeForm(){if(!rKeep)return;RF.forEach(k=>{const e=document.getElementById(k);if(e&&k in rKeep)e.value=rKeep[k]});rKeep=null}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='r-img'&&e.target.files[0]){keepRecipeForm();shrinkImg(e.target.files[0],d=>{ui.rImg=d;renderLayer();restoreRecipeForm()})}});
 function libList(){const r=ui.lReg||'up',q=normAr(ui.lq||'').trim(),day=S.program.days.find(x=>x.id===(ui.sheet||{}).day),have=new Set(day?day.ex.map(e=>e.name):[]);
  const L=XL.filter(x=>(q?true:REG[r].includes(x.m))&&(!ui.lMus||q||x.m===ui.lMus)&&(!ui.lEq||x.eq===ui.lEq)&&(!q||normAr(x.ar).includes(q)||x.en.toLowerCase().includes(q)));
  if(!L.length)return '<div class="empty">ماكو تمرين يطابق البحث.</div>';
@@ -504,7 +511,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261203142331';
+const APP_VER='20261203143116';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -515,7 +522,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -525,8 +532,8 @@ function notesCard(){const L=notes();if(!L.length)return '';const seen=+localSto
  return `<div class="card ntf"><div class="row between"><h3 style="margin:0">الإشعارات${nw?` <span class="chip" style="background:var(--rec,#E0322B);color:#fff;padding:2px 8px">${nw}</span>`:''}</h3>${L.length>3?`<button class="chip" data-act="ntfall" style="border:0">${ui.ntfAll?'أقل':'الكل ('+L.length+')'}</button>`:''}</div>${show.map(x=>`<div class="it ${x.t>seen?'new':''}"><span class="dt"></span><div class="grow" style="min-width:0"><div class="tx" style="overflow-wrap:anywhere">${esc(gx(x.m))}</div><div class="small muted">${ago(x.t)}${x.link?` · <a href="${esc(x.link)}" ${x.link.startsWith('http')?'target="_blank" rel="noopener"':''}>${x.k==='apk'?'نزّل التحديث':x.k==='web'?'حدّث':'افتح'}</a>`:''}</div></div></div>`).join('')}${ui.ntfAll?`<button class="chip" data-act="ntfclr" style="border:0;margin-top:6px">امسح الإشعارات</button>`:''}</div>`}
 
 async function takeInbox(){try{const j=await srv({action:'inbox_take'});const it=(j.items||[]).filter(x=>x&&x.type==='recipe'&&x.name);if(!it.length)return;
- const L=(S.recipes.list=S.recipes.list||[]);let n=0;it.forEach(x=>{if(x.src&&L.some(r=>r.src===x.src))return;L.push({id:uid(),name:String(x.name).slice(0,60),tag:TAGS.includes(x.tag)?x.tag:'غداء',k:Math.round(+x.k||0),p:Math.round(+x.p||0),c:Math.round(+x.c||0),f:Math.round(+x.f||0),ing:String(x.ing||'').slice(0,3000),steps:String(x.steps||'').slice(0,4000),serv:+x.serv||1,src:x.src||''});n++});
- if(n){save('recipes');it.slice(-n).forEach(x=>note('انضافت وصفة جديدة لوصفاتج: '+String(x.name).slice(0,60),'rcp','#body-recipes','rcp-'+(x.src||x.name)));render();toast('انضافت '+n+' وصفات جديدة لوصفاتج')}}catch(e){}}
+ const L=(S.recipes.list=S.recipes.list||[]);let n=0,up=0;const okImg=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<400000?v:'';it.forEach(x=>{const ex=x.src&&L.find(r=>r.src===x.src);if(ex){if(!ex.img&&okImg(x.img)){ex.img=okImg(x.img);up++}return}L.push({img:okImg(x.img)||undefined,id:uid(),name:String(x.name).slice(0,60),tag:TAGS.includes(x.tag)?x.tag:'غداء',k:Math.round(+x.k||0),p:Math.round(+x.p||0),c:Math.round(+x.c||0),f:Math.round(+x.f||0),ing:String(x.ing||'').slice(0,3000),steps:String(x.steps||'').slice(0,4000),serv:+x.serv||1,src:x.src||''});n++});
+ if(up&&!n){save('recipes');render()}if(n){save('recipes');it.slice(-n).forEach(x=>note('انضافت وصفة جديدة لوصفاتج: '+String(x.name).slice(0,60),'rcp','#body-recipes','rcp-'+(x.src||x.name)));render();toast('انضافت '+n+' وصفات جديدة لوصفاتج')}}catch(e){}}
 /* ---------- APK update check ---------- */
 async function checkApkUpdate(force){try{const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);if(!m)return;const cur=+m[1];
  const r=await fetch('https://api.github.com/repos/moeplanet/life-club/releases/latest',{cache:'no-store'});const j=await r.json();const n=+String(j.tag_name||'').replace(/\D/g,'');
@@ -643,7 +650,7 @@ function viewRecipes(){
  const list=(S.recipes.list||[]).filter(r=>(ui.rFilter==='الكل'||r.tag===ui.rFilter)&&(!q||r.name.includes(q)||(r.ing||'').includes(q)));
  if(!list.length)h+=`<div class="card"><div class="empty">${(S.recipes.list||[]).length?'ماكو وصفة تطابق البحث.':'خزّني أول وصفة: الاسم، المكونات، الطريقة، وسعرات الحصة. بعدها تكدرين تضيفيها لسعرات اليوم بضغطة.'}</div></div>`;
  const col=['var(--pink-soft)','var(--lilac)','var(--butter)','var(--pink)'];
- h+=`<div class="grid2">${list.map(r=>`<button class="rcp" data-act="openrecipe" data-id="${r.id}"><span class="badge" style="background:${col[Math.max(0,TAGS.indexOf(r.tag))]}">${I.star}</span><span style="font-weight:700;font-size:17px;line-height:1.3">${esc(r.name)}</span><span class="row wrap" style="gap:6px"><span class="chip"><span class="num">${fmt(r.k||0)}</span> سعرة</span><span class="chip lilac">${esc(r.tag||'')}</span></span><span class="small muted">بروتين ${fmt(r.p||0)} غ</span></button>`).join('')}</div>`;
+ h+=`<div class="grid2">${list.map(r=>r.img?`<button class="rcp ph" data-act="openrecipe" data-id="${r.id}"><img src="${r.img}" alt="" loading="lazy"><span class="cap"><span style="font-weight:700;font-size:16px;line-height:1.25">${esc(r.name)}</span><span class="small"><span class="num">${fmt(r.k||0)}</span> سعرة · ${esc(r.tag||'')}</span></span></button>`:`<button class="rcp" data-act="openrecipe" data-id="${r.id}"><span class="badge" style="background:${col[Math.max(0,TAGS.indexOf(r.tag))]}">${I.star}</span><span style="font-weight:700;font-size:17px;line-height:1.3">${esc(r.name)}</span><span class="row wrap" style="gap:6px"><span class="chip"><span class="num">${fmt(r.k||0)}</span> سعرة</span><span class="chip lilac">${esc(r.tag||'')}</span></span><span class="small muted">بروتين ${fmt(r.p||0)} غ</span></button>`).join('')}</div>`;
  return h;
 }
 
@@ -737,6 +744,7 @@ function sheetHtml(){
  else if(s.type==='recipe-edit'){
   const r=(S.recipes.list||[]).find(x=>x.id===s.id)||{name:'',tag:'غداء',serv:1,k:'',p:'',c:'',f:'',ing:'',steps:''};
   b=`<div class="row between"><h2>${s.id?'تعديل وصفة':'وصفة جديدة'}</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div>
+  ${(()=>{const im=ui.rImg===undefined?(r.img||''):ui.rImg;return `<div class="field">صورة الأكلة<div class="row" style="gap:10px;align-items:center">${im?`<img src="${im}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:16px;border:2px solid var(--ink)">`:''}<label class="btn soft sm" style="cursor:pointer">${im?'غيّري الصورة':'أضيفي صورة'}<input id="r-img" type="file" accept="image/*" style="display:none"></label>${im?`<button class="btn ghost sm" data-act="rimgdel">شيلي</button>`:''}</div></div>`})()}
   <label class="field">اسم الوصفة<input id="r-name" value="${esc(r.name)}"></label>
   <div class="field">النوع<div class="row wrap" style="gap:8px">${TAGS.map(t=>`<button class="chip ${r.tag===t?'on':''}" data-act="rtag" data-id="${t}">${t}</button>`).join('')}</div></div>
   <div class="grid2"><label class="field">عدد الحصص<input id="r-serv" type="number" inputmode="numeric" value="${esc(r.serv)}"></label><label class="field">سعرات الحصة<input id="r-k" type="number" inputmode="numeric" value="${esc(r.k)}"></label></div>
@@ -748,7 +756,7 @@ function sheetHtml(){
  }
  else if(s.type==='recipe'){
   const r=(S.recipes.list||[]).find(x=>x.id===s.id);if(!r)return '';
-  b=`<div class="row between"><span class="chip lilac">${esc(r.tag)}</span><div class="row" style="gap:8px"><button class="icon-btn" data-act="editrecipe" data-id="${r.id}" aria-label="تعديل">${I.edit}</button><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div></div><h1 style="font-size:36px">${esc(r.name)}</h1>
+  b=`${r.img?`<img class="rimg" src="${r.img}" alt="">`:''}<div class="row between"><span class="chip lilac">${esc(r.tag)}</span><div class="row" style="gap:8px"><button class="icon-btn" data-act="editrecipe" data-id="${r.id}" aria-label="تعديل">${I.edit}</button><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div></div><h1 style="font-size:36px">${esc(r.name)}</h1>
   <div class="grid2"><div class="stat" style="background:var(--card)"><span class="num">${fmt(r.k)}</span><span>سعرة للحصة</span></div><div class="stat" style="background:var(--card)"><span class="num">${esc(r.serv)}</span><span>حصص</span></div></div>
   <div class="row wrap" style="gap:8px"><span class="chip">بروتين ${fmt(r.p||0)} غ</span><span class="chip lilac">كارب ${fmt(r.c||0)} غ</span><span class="chip butter">دهون ${fmt(r.f||0)} غ</span></div>
   ${r.ing?`<div class="card"><h3>المكونات</h3><div class="list">${r.ing.split('\n').filter(x=>x.trim()).map(x=>`<div class="item">${esc(x)}</div>`).join('')}</div></div>`:''}
@@ -1217,7 +1225,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.3.1';
+const APP_SEMVER='1.3.2';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
@@ -1452,12 +1460,13 @@ const A={
  exadd(){syncDraft();const n=val('d-new');if(!n)return;dayDraft.ex.push(ex(n,3,'10-12'));applyDraftView()},
  saveday(){syncDraft();dayDraft.name=val('d-name')||dayDraft.name;const i=S.program.days.findIndex(x=>x.id===dayDraft.id);S.program.days[i]=dayDraft;save('program');closeSheet();render();toast('انحفظ')},
  rfilter(el){ui.rFilter=el.dataset.id;render()},
- newrecipe(){rTag='غداء';openSheet({type:'recipe-edit'})},
+ newrecipe(){rTag='غداء';ui.rImg=undefined;openSheet({type:'recipe-edit'})},
+ rimgdel(){keepRecipeForm();ui.rImg='';renderLayer()},
  openrecipe(el){openSheet({type:'recipe',id:el.dataset.id})},
- editrecipe(el){const r=S.recipes.list.find(x=>x.id===el.dataset.id);rTag=r.tag;openSheet({type:'recipe-edit',id:r.id})},
+ editrecipe(el){const r=S.recipes.list.find(x=>x.id===el.dataset.id);rTag=r.tag;ui.rImg=undefined;openSheet({type:'recipe-edit',id:r.id})},
  rtag(el){rTag=el.dataset.id;document.querySelectorAll('[data-act="rtag"]').forEach(b=>b.classList.toggle('on',b.dataset.id===rTag))},
  saverecipe(){const name=val('r-name');if(!name){document.getElementById('r-err').textContent='اكتبي اسم الوصفة';return}
-  const r={id:ui.sheet.id||uid(),name,tag:rTag,serv:num('r-serv')||1,k:num('r-k'),p:num('r-p'),c:num('r-c'),f:num('r-f'),ing:val('r-ing'),steps:val('r-steps')};
+  const old=(S.recipes.list||[]).find(x=>x.id===ui.sheet.id)||{};const r=Object.assign({},old,{id:ui.sheet.id||uid(),name,tag:rTag,serv:num('r-serv')||1,k:num('r-k'),p:num('r-p'),c:num('r-c'),f:num('r-f'),ing:val('r-ing'),steps:val('r-steps')});if(ui.rImg!==undefined){if(ui.rImg)r.img=ui.rImg;else delete r.img}ui.rImg=undefined;
   S.recipes.list=S.recipes.list||[];const i=S.recipes.list.findIndex(x=>x.id===r.id);if(i>=0)S.recipes.list[i]=r;else S.recipes.list.unshift(r);
   save('recipes');openSheet({type:'recipe',id:r.id});render()},
  delrecipe(){const id=ui.sheet.id;ask('حذف الوصفة؟','تنحذف الوصفة نهائياً.','حذف',()=>{S.recipes.list=S.recipes.list.filter(x=>x.id!==id);save('recipes');closeSheet();render()})},
