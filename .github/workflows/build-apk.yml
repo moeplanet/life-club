@@ -22,6 +22,9 @@ jobs:
         with:
           node-version: '22'
       - name: Build the Android shell
+        env:
+          LC_KEYSTORE_B64: ${{ secrets.LC_KEYSTORE_B64 }}
+          LC_KEYSTORE_PASS: ${{ secrets.LC_KEYSTORE_PASS }}
         run: |
           mkdir shell && cd shell
           npm init -y >/dev/null
@@ -40,8 +43,13 @@ jobs:
           mkdir -p assets && cp ../icons/icon-only.png ../icons/icon-foreground.png ../icons/icon-background.png assets/
           npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#F6F1E4' --splashBackgroundColor '#0C1F17'
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
-          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../../LifeClub.apk
+          echo "$LC_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lc.jks"
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/lc.jks" \
+            -Pandroid.injected.signing.store.password="$LC_KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias=lifeclub \
+            -Pandroid.injected.signing.key.password="$LC_KEYSTORE_PASS"
+          cp app/build/outputs/apk/release/app-release.apk ../../LifeClub.apk
       - name: Publish the APK as a release
         uses: softprops/action-gh-release@v2
         with:
