@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir shell && cd shell
           npm init -y >/dev/null
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/speech-recognition@7
           mkdir www && cp ../index.html www/ && cp -r ../img www/
           cat > capacitor.config.json <<'JSON'
           {
@@ -40,6 +40,7 @@ jobs:
           }
           JSON
           npx cap add android
+          npx cap sync android
           mkdir -p assets && cp ../icons/icon-only.png ../icons/icon-foreground.png ../icons/icon-background.png assets/
           npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#F6F1E4' --splashBackgroundColor '#0C1F17'
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
