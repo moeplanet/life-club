@@ -324,6 +324,7 @@ const NW={};
  [20,'عشرين twenty'],[30,'ثلاثين تلاثين thirty'],[40,'اربعين forty'],[50,'خمسين fifty'],[60,'ستين sixty'],[70,'سبعين seventy'],[80,'ثمانين ثمنين تمانين eighty'],[90,'تسعين ninety'],[100,'ميه مئه مايه hundred']
 ].forEach(([v,w])=>w.split(' ').forEach(x=>NW[normAr(x)]=v));
 const W_UNIT=new Set(['كيلو','كيلوات','كيلوغرام','كغ','كيلوهات','kg','kilo','kilos','kilograms']);
+const MEAS_K=[['waist','الخصر'],['hip','الورك'],['chest','الصدر'],['arm','الذراع'],['thigh','الفخذ']];
 const W_LABEL=new Set(['وزن','الوزن','بوزن','weight']);
 const R_UNIT=new Set(['عده','عدات','عدادات','تكرار','تكرارات','مرات','مره','ريب','ريبس','ريبات','rep','reps','times']);
 function parseSets(text){
@@ -520,7 +521,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261203203612';
+const APP_VER='20261204082322';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -531,7 +532,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -730,6 +731,8 @@ function viewMe(){
  const ws=(p.weights||[]).slice().reverse().slice(0,6);
  h+=`<div class="card"><h3>وجباتي المعتادة</h3><div class="small muted">لما تكولين «أكلت الفطور» بالتسجيل الصوتي، ينحسب بهذي الأرقام.</div><div class="grid2">${Object.entries(meals()).map(([k,v])=>`<label class="field">${k} (سعرة)<input type="number" inputmode="numeric" id="ml-${k}" value="${esc(v)}"></label>`).join('')}</div><button class="btn soft" data-act="savemeals">حفظ</button></div>`;
  h+=`<div class="card"><div class="row between"><h3>سجل الوزن</h3><button class="btn soft sm" data-act="addweight">${I.plus} وزن جديد</button></div>${ws.length?`<div class="list">${ws.map((x,i)=>{const prev=ws[i+1];const df=prev?x.w-prev.w:0;return `<div class="item"><div class="grow"><div><span class="num">${f1(x.w)}</span> كغ</div><div class="small muted">${dateLabel(x.d)}</div></div>${prev?`<span class="chip ${df<=0?'lilac':''}">${df>0?'+':''}${f1(df)}</span>`:''}</div>`}).join('')}</div>`:`<div class="empty">سجّلي وزنك كل أسبوع حتى تشوفين التغيير.</div>`}</div>`;
+ {const ms=(p.meas||[]).slice().reverse();const L=ms[0],P0=ms[1];
+ h+=`<div class="card"><div class="row between"><h3>قياسات الجسم</h3><button class="btn soft sm" data-act="addmeas">${I.plus} قياس جديد</button></div>${L?`<div class="small muted">آخر قياس: ${dateLabel(L.d)}</div><div class="list">${MEAS_K.filter(([k])=>L[k]).map(([k,n])=>{const pv=P0&&P0[k];const df=pv?L[k]-pv:0;return `<div class="item"><div class="grow"><div>${n}</div></div><div><span class="num">${f1(L[k])}</span> سم</div>${pv&&df?`<span class="chip">${df>0?'+':''}${f1(df)}</span>`:''}</div>`}).join('')}</div>`:`<div class="empty">سجّلي قياساتج (الخصر، الورك...) مرة بالشهر بالشريط.</div>`}</div>`;}
  h+=`<div class="card"><div class="row between"><h3>أيام التمرين</h3></div><div class="list">${S.program.days.map(d=>`<div class="item"><div class="grow"><div>${esc(d.name)}</div></div><label class="field" style="flex-direction:row;align-items:center;gap:8px"><span class="small">يوم</span><select data-wd="${d.id}" aria-label="يوم ${esc(d.name)}" style="min-height:44px">${WD.map((n,i)=>`<option value="${i}" ${+d.wd===i?'selected':''}>${n}</option>`).join('')}</select></label></div>`).join('')}</div></div>`;
  h+=`<div class="small muted" style="text-align:center">${mode==='cloud'?'بياناتج محفوظة بحسابج وتظهر بأي جهاز.':'بياناتج محفوظة على هذا المتصفح فقط.'}</div>`;
  return h;
@@ -810,6 +813,9 @@ function sheetHtml(){
  }
  else if(s.type==='weight'){
   b=`<div class="row between"><h2>وزن جديد</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div><div class="grid2"><label class="field">الوزن (كغ)<input id="w-w" type="number" inputmode="decimal" step="0.1" value="${esc(S.profile.weight)}"></label><label class="field">التاريخ<input id="w-d" type="date" value="${today()}" max="${today()}"></label></div><button class="btn pink block" data-act="saveweight">حفظ</button>`;
+ }
+ else if(s.type==='meas'){const L=(S.profile.meas||[]).slice(-1)[0]||{};
+  b=`<div class="row between"><h2>قياسات الجسم (سم)</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${I.x}</button></div><div class="grid2">${MEAS_K.map(([k,n])=>`<label class="field">${n}<input id="m-${k}" type="number" inputmode="decimal" step="0.5" placeholder="${L[k]?esc(L[k]):''}"></label>`).join('')}<label class="field">التاريخ<input id="m-d" type="date" value="${today()}" max="${today()}"></label></div><div class="small muted">قيسي الصبح، الشريط مستوي ومو مشدود. الخصر عند السرة.</div><button class="btn pink block" data-act="savemeas">حفظ</button>`;
  }
  else if(s.type==='session'){
   const m=S.months[s.m],x=m&&(m.sessions||[]).find(z=>z.id===s.id);if(!x)return '';
@@ -1238,7 +1244,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.3.8';
+const APP_SEMVER='1.3.9';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
@@ -1501,6 +1507,8 @@ const A={
  pf(el){if(el.dataset.k==='goal'||el.dataset.k==='sex'){readProfileInputs();S.profile[el.dataset.k]=el.dataset.id;render()}},
  saveprofile(){readProfileInputs();S.profile.isDefault=false;save('profile');render();toast('انحفظت بياناتك')},
  addweight(){openSheet({type:'weight'})},
+ addmeas(){openSheet({type:'meas'})},
+ savemeas(){const d=val('m-d')||today();const o={d};let n=0;MEAS_K.forEach(([k])=>{const v=num('m-'+k);if(v>0&&v<300){o[k]=v;n++}});if(!n)return;const p=S.profile;p.meas=(p.meas||[]).filter(x=>x.d!==d);p.meas.push(o);p.meas.sort((a,b)=>a.d<b.d?-1:1);save('profile');closeSheet();render()},
  saveweight(){const w=num('w-w'),d=val('w-d')||today();if(!w)return;const p=S.profile;p.weights=(p.weights||[]).filter(x=>x.d!==d);p.weights.push({d,w});p.weights.sort((a,b)=>a.d<b.d?-1:1);p.weight=p.weights[p.weights.length-1].w;save('profile');closeSheet();render()},
  close(){closeSheet()},
  confirmyes(){const f=confirmFn;confirmFn=null;closeSheet();if(f)f()},
@@ -1550,7 +1558,8 @@ function coachCtx(){const p=S.profile||{},c=calc(),out=[];
   if(r.dua)parts.push('made dua');if((r.good||[]).length)parts.push((r.good||[]).length+' good deeds');if((r.money||[]).length)parts.push('spent '+(r.money||[]).filter(x=>x.t!=='in').reduce((a,x)=>a+(+x.a||0),0)+' IQD');
   if(r.journal||r.jr)parts.push('journal: '+String(r.journal||r.jr).slice(0,200));
   out.push(`${d}${i===0?' (today)':''}: ${parts.join('; ')||'nothing logged'}`)}
- try{const ws=(p.weights||[]).slice(-6);if(ws.length)out.push('Recent weights: '+ws.map(x=>(x.d||x.date)+' '+(x.w||x.kg)+'kg').join(', '))}catch(e){}
+ try{const ms=(p.meas||[]).slice(-3);if(ms.length)out.push('Body measurements cm: '+ms.map(x=>x.d+' '+MEAS_K.filter(([k])=>x[k]).map(([k])=>k+' '+x[k]).join(' ')).join(' | '))}catch(e){}
+  try{const ws=(p.weights||[]).slice(-6);if(ws.length)out.push('Recent weights: '+ws.map(x=>(x.d||x.date)+' '+(x.w||x.kg)+'kg').join(', '))}catch(e){}
  try{const rc=(S.recipes&&S.recipes.list||[]).slice(0,25).map(r=>`${r.name} (${r.k||'?'} kcal)`);if(rc.length)out.push('Saved recipes: '+rc.join(', '))}catch(e){}
  return out.join('\n')}
 function coachSystem(){return `You are the personal coach inside the "Life Club" app. You are three things at once: a certified personal trainer, a nutrition coach, and a warm, insightful wellbeing companion who notices behaviour and mood patterns.
