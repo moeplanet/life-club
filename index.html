@@ -532,7 +532,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261204100449';
+const APP_VER='20261204182551';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -543,7 +543,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.4.2':'سحبة الرجوع من طرف الشاشة صارت تشتغل: تسكّر القائمة المفتوحة أو ترجع للصفحة اللي قبلها بدل ما تطلع من التطبيق.','1.4.1':'المايك العائم رجع، وصار بالصفحة الرئيسية زر «احچي ويا مدربي» وشريط وصفاتي بالصور.','1.4.0':'شكل جديد بثلاث شاشات (تجربة): «اليوم» يبين بس اللي تحتاجه هسه، زر + لأي تسجيل، و«المكتبة» بيها كل الأقسام. ترجع للقديم من الإعدادات.','1.3.12':'الوصفات: تابات أصغر ومرتبة وما تتداخل ويا البحث، وزر «شوف الفيديو الأصلي» بكل وصفة جاية من ريل.','1.3.11':'تقرير أسبوعي: كل سبت يوصلك إشعار بتقرير الأسبوع (صحة، أكل، نفسية، فلوس، إنجاز) ويا قراءة المدرب. تلگاه بصفحة «أنا».','1.3.10':'«جسدي» صار يفتح مسكّر، وزر «وزّع على الأقسام» صار يطلع سبب المشكلة بدل ما يسكت.','1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.4.2':'المدرب صار يسجّل: من تگله شنو أكلت أو صرفت يطلعلك زر «سجّلها بالتطبيق». وجوابه صار مرتب بدون نجوم، وما ينقطع بالنص.','1.4.1':'المايك العائم رجع، وصار بالصفحة الرئيسية زر «احچي ويا مدربي» وشريط وصفاتي بالصور.','1.4.0':'شكل جديد بثلاث شاشات (تجربة): «اليوم» يبين بس اللي تحتاجه هسه، زر + لأي تسجيل، و«المكتبة» بيها كل الأقسام. ترجع للقديم من الإعدادات.','1.3.12':'الوصفات: تابات أصغر ومرتبة وما تتداخل ويا البحث، وزر «شوف الفيديو الأصلي» بكل وصفة جاية من ريل.','1.3.11':'تقرير أسبوعي: كل سبت يوصلك إشعار بتقرير الأسبوع (صحة، أكل، نفسية، فلوس، إنجاز) ويا قراءة المدرب. تلگاه بصفحة «أنا».','1.3.10':'«جسدي» صار يفتح مسكّر، وزر «وزّع على الأقسام» صار يطلع سبب المشكلة بدل ما يسكت.','1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -1471,17 +1471,6 @@ setInterval(()=>{if(ui.rest){if(ui.rest<=Date.now()){ui.rest=0;renderLayer()}els
 
 function route(){const h=(location.hash||'').slice(1);ui.bNone=false;if(ui.ntfSeen){try{localStorage.setItem('lc-notes-seen',String(ui.ntfSeen))}catch(e){}ui.ntfSeen=0}ui.tab=VIEWS[h]?h:(LEGACY[h]||'body');if(!tabOn(ui.tab))ui.tab='body';if(ui.tab==='spirit-quran'&&ui.qOpen)loadSurah(ui.qOpen);ui.last[groupOf(ui.tab)]=ui.tab;if(groupOf(ui.tab)==='life')ui.last['life:'+secOf(ui.tab)]=ui.tab;if(ui.br&&ui.tab!=='psy-breathe')brEnd(false);render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
-/* ---------- back gesture (Android) ---------- */
-function lcBack(canGoBack){
- if(document.getElementById('lc-setup'))return true;
- const up=document.getElementById('lc-upd');if(up){up.remove();return true}
- if(ui.sheet){closeSheet();return true}
- if(ui.tab==='spirit-quran'&&ui.qOpen){ui.qOpen=0;render();window.scrollTo(0,0);return true}
- if(canGoBack){history.back();return true}
- if(ui.tab!=='body'){location.hash='#body';return true}
- return false}
-(function(){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const App=(C.Plugins&&C.Plugins.App)||(C.registerPlugin&&C.registerPlugin('App'));if(!App||!App.addListener)return;
- try{Promise.resolve(App.addListener('backButton',e=>{if(!lcBack(e&&e.canGoBack)){(App.minimizeApp?App.minimizeApp():App.exitApp()).catch(()=>App.exitApp())}})).catch(()=>{})}catch(e){}})();
 
 /* ---------- actions ---------- */
 let rTag='غداء',dayDraft=null,confirmFn=null;
@@ -1531,6 +1520,7 @@ const A={
    else if(c==='not_granted'){dictOff=true;render();A.daytype()}
    else if(c!=='dismissed')toast('صار خطأ بالمايك، جربي مرة ثانية')})},
  daytype(){openSheet({type:'dayvoice',text:ui.dvText||''})},
+ colog(el){const L=coachMsgs(),m=L[+el.dataset.id];if(!m||!m.log)return;m.logged=1;coachSave(L);ui.dvText=m.log;openSheet({type:'dayvoice',text:m.log});setTimeout(()=>{const t=document.getElementById('dv-t');if(t){t.value=m.log;A.dayparse()}},80)},
  async dayparse(){const t=val('dv-t');if(!t){document.getElementById('dv-err').textContent='اكتبي أو احچي شي أول';return}
   const er0=document.getElementById('dv-err');if(!samp){if(er0)er0.textContent='التحليل الذكي مو جاهز، سد التطبيق وافتحه مرة ثانية';return}if(ui.dvBusy&&Date.now()-(ui.dvT0||0)<100000)return;ui.dvText=t;ui.dvBusy=true;ui.dvT0=Date.now();renderLayer();
   try{const o=await askDay(t);ui.dvItems=dayItems(o||{});ui.dvSum=o&&o.summary?String(o.summary).slice(0,200):'';ui.dvBusy=false;openSheet({type:'dayreview'})}
@@ -1656,19 +1646,24 @@ function coachSystem(){return `You are the personal coach inside the "Life Club"
 Talk with the user like a real coach in a chat: short, warm, direct, practical. Usually 2-6 short sentences or a tight list. Ask one follow-up question when it helps. Use the data below to personalise: refer to what they actually ate, trained, slept and felt. Point out patterns you see (e.g. low sleep before bad-mood days) gently.
 Nutrition and training advice must be safe and realistic. You are not a doctor or therapist: if the user mentions pain, injury, a medical condition, or serious emotional distress, recommend seeing a professional, and for any thought of self-harm urge them to contact local emergency help immediately.
 ${isEN()?'Reply in English.':'Reply in Iraqi Arabic dialect (natural, friendly), addressing the user as '+(isM()?'male (masculine forms)':'female (feminine forms)')+'. If the user writes in English, reply in English.'} Today is ${today()}.
+LOGGING: The app CAN log things for the user and you are the way to do it. When the user tells you something they ate or drank, a workout, money spent/earned/lent, mood, sleep, reading, a good deed or anything else that belongs in their log, or asks you to record/calculate it: give your brief estimate (e.g. calories and protein), then END your reply with exactly one line in this form:
+<<LOG: a complete description in Arabic of everything to log, with quantities and amounts, e.g. غداء: 250 غرام صدر دجاج مقلي بملعقة ونص زيت زيتون، 300 غرام رز مزلول، سلطة فتوش، خبز تورتيلا محمص 80 غرام>>
+The app shows a button so the user confirms with one tap. Never say you cannot log or that they must add it themselves. Do not use markdown headings or tables; **bold** and "- " bullets are fine. Keep answers complete; never stop mid-sentence.
+
 USER DATA (last 7 days):
 ${coachCtx()}`}
+function coMd(t){return esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^[-*] /gm,'• ').replace(/^#+ */gm,'').replace(/\n/g,'<br>')}
 let coBusy=false;
 async function coachSend(txt){txt=String(txt||'').trim();if(!txt||coBusy)return;const L=coachMsgs();L.push({r:'user',t:txt});coachSave(L);ui.coIn='';coBusy=true;render();coScroll();
  try{let msgs=L.slice(-20).map(m=>({role:m.r,content:m.t}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();
-  const j=await srv({action:'coach',system:coachSystem(),messages:msgs});if(!j||!j.ok)throw {code:j&&j.error};if(j.kn)ui.knUrl=j.kn;L.push({r:'assistant',t:String(j.text||'').trim()});coachSave(L)}
+  const j=await srv({action:'coach',system:coachSystem(),messages:msgs});if(!j||!j.ok)throw {code:j&&j.error};if(j.kn)ui.knUrl=j.kn;{let t=String(j.text||'').trim(),lg='';const m=t.match(/<<\s*LOG:\s*([\s\S]*?)>>/i);if(m){lg=m[1].trim();t=t.replace(m[0],'').trim()}L.push(lg?{r:'assistant',t,log:lg}:{r:'assistant',t});coachSave(L)}}
  catch(e){const c=e&&e.code;toast(c==='no_ai'?'التحليل الذكي مو مفعّل لحسابج':c==='quota'?'وصلتي حد المحادثة لليوم':'ما گدرت أوصل للمدرب، جربي مرة ثانية')}
  coBusy=false;render();coScroll()}
 function coScroll(){setTimeout(()=>{const e=document.getElementById('co-end');if(e)e.scrollIntoView({block:'end'})},60)}
 function viewCoach(){let h=header('مدربي');const L=coachMsgs();if(ui.knUrl===undefined){ui.knUrl='';srv({action:'kninfo'}).then(j=>{if(j&&j.kn){ui.knUrl=j.kn;if(ui.tab==='coach')render()}}).catch(()=>{})}
  h+=`<div class="small muted" style="margin:-6px 0 10px">مدرب، وأخصائي تغذية، ومساعد نفسي. يعرف أكلج وتمرينج ونومج ومزاجج من التطبيق.</div>${ui.knUrl?`<a class="chip" href="${esc(ui.knUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink);display:inline-flex;width:max-content;margin-bottom:10px">${I.edit} معلومات وقواعد المدرب</a>`:''}`;
  if(!L.length)h+=`<div class="card"><div style="font-weight:700;margin-bottom:8px">جربي تسألين:</div><div class="row wrap" style="gap:6px">${['شنو آكل اليوم حتى أكمل البروتين؟','شلون كان أسبوعي؟','تعبانة اليوم، أتمرن لو أرتاح؟','ليش مزاجي نازل هالأيام؟'].map(q=>`<button class="chip" data-act="coq" data-id="${esc(q)}">${q}</button>`).join('')}</div></div>`;
- h+=`<div class="co-list">${L.map(m=>`<div class="co ${m.r==='user'?'me':'ai'}" ${m.r==='user'?'':'data-notr'}>${esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')}${coBusy?'<div class="co ai"><span class="dots">…</span></div>':''}<div id="co-end"></div></div>`;
+ h+=`<div class="co-list">${L.map((m,i)=>`<div class="co ${m.r==='user'?'me':'ai'}" ${m.r==='user'?'':'data-notr'}>${m.r==='user'?esc(m.t).replace(/\n/g,'<br>'):coMd(m.t)}${m.log?`<div style="margin-top:10px;padding-top:10px;border-top:1px dashed currentColor"><div class="small muted" style="margin-bottom:6px">${esc(m.log)}</div>${m.logged?`<span class="chip butter">${I.check} انسجلت</span>`:`<button class="btn pink sm" data-act="colog" data-id="${i}">${I.check} سجّلها بالتطبيق</button>`}</div>`:''}</div>`).join('')}${coBusy?'<div class="co ai"><span class="dots">…</span></div>':''}<div id="co-end"></div></div>`;
  h+=`<div class="co-bar"><textarea id="co-in" rows="1" placeholder="اكتبي لمدربج…" data-act-input="coin">${esc(ui.coIn||'')}</textarea><button class="icon-btn" data-act="comic" aria-label="احچي بالمايك">${I.mic}</button><button class="btn pink sm" data-act="cosend" ${coBusy?'disabled':''}>إرسال</button></div>`;
  if(L.length)h+=`<button class="chip" data-act="coclr" style="border:0;margin-top:10px;width:max-content">محادثة جديدة</button>`;
  return h}
