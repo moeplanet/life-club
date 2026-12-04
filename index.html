@@ -449,7 +449,7 @@ async function initCloud(){
 /* ---------- private server (Apps Script on Drive) — used outside Claude ---------- */
 const SRV='https://script.google.com/macros/s/AKfycby_KNrZL1PfW3dEobmWRmsUoNypNpHH6HJEsGpEi96kpLVDoqv0Inornn1oubeC4G8/exec';
 const SRV_CODE='lc-code';
-async function srv(body){const t=localStorage.getItem('lc-token'),code=localStorage.getItem(SRV_CODE);const r=await fetch(SRV,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign(t?{token:t}:{code},body))});const j=await r.json();if(!j.ok)throw {code:j.error==='auth'?'auth':(j.error||'unavailable'),msg:j.error};return j}
+async function srv(body){const t=localStorage.getItem('lc-token'),code=localStorage.getItem(SRV_CODE);const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),90000):0;let r;try{r=await fetch(SRV,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign(t?{token:t}:{code},body)),signal:ac?ac.signal:undefined})}finally{clearTimeout(tm)}const j=await r.json();if(!j.ok)throw {code:j.error==='auth'?'auth':(j.error||'unavailable'),msg:j.error};return j}
 async function srvPub(body){const r=await fetch(SRV,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});return r.json()}
 function srvCol(){return{
  doc:k=>({set:v=>srv({action:'put',key:k,value:v})}),
@@ -521,7 +521,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261204082322';
+const APP_VER='20261204083314';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -532,7 +532,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.3.10':'«جسدي» صار يفتح مسكّر، وزر «وزّع على الأقسام» صار يطلع سبب المشكلة بدل ما يسكت.','1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -1244,7 +1244,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.3.9';
+const APP_SEMVER='1.3.10';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
@@ -1375,14 +1375,14 @@ function T(s){return isEN()?trS(gx(s)):gx(s)}
 function paint(h){return gx(h)}
 function gx(h){return (isM()||isEN())?String(h).replace(GX_RE,(m,a,p,w)=>a+p+GX[w]):h}
 /* ---------- render ---------- */
-const VIEWS={'body':viewHome,'body-train':viewBody,'body-recipes':viewBody,'body-calories':viewBody,'spirit':viewNames,'spirit-dua':viewDua,'spirit-tasbih':viewTasbih,'spirit-good':viewGood,'spirit-quran':viewQuran,'spirit-adhkar':viewAdhkar,'psy':viewMood,'psy-journal':viewJournal,'psy-breathe':viewBreathe,'psy-sleep':viewSleep,'mind':viewReading,'mind-focus':viewFocus,'mind-skills':viewSkills,'mind-goals':viewGoals,'me':viewMe,'coach':viewCoach,'me-habits':viewHabits,'me-badges':viewBadges,'me-report':viewReport,'me-settings':viewSettings,'body-plan':viewBody,'money':viewMoney};
+const VIEWS={'body':viewHome,'body-all':viewBody,'body-train':viewBody,'body-recipes':viewBody,'body-calories':viewBody,'spirit':viewNames,'spirit-dua':viewDua,'spirit-tasbih':viewTasbih,'spirit-good':viewGood,'spirit-quran':viewQuran,'spirit-adhkar':viewAdhkar,'psy':viewMood,'psy-journal':viewJournal,'psy-breathe':viewBreathe,'psy-sleep':viewSleep,'mind':viewReading,'mind-focus':viewFocus,'mind-skills':viewSkills,'mind-goals':viewGoals,'me':viewMe,'coach':viewCoach,'me-habits':viewHabits,'me-badges':viewBadges,'me-report':viewReport,'me-settings':viewSettings,'body-plan':viewBody,'money':viewMoney};
 const LEGACY={home:'body',train:'body-train',recipes:'body-recipes',calories:'body-calories'};
 const NAV=[['today','home'],['body','train'],['life','spirit'],['money','coin'],['me','me']];
 function render(){
  const v=VIEWS[ui.tab]||viewHome;
  const focusId=document.activeElement&&document.activeElement.id;
  document.getElementById('app').innerHTML=gx(v());trDom(document.getElementById('app'));
- const cs=groupOf(ui.tab);document.getElementById('nav').innerHTML=gx(NAV.filter(([k])=>groupOn(k)).map(([k,ic])=>{const on=cs===k,to=(ui.last&&ui.last[k]&&tabOn(ui.last[k]))?ui.last[k]:groupHome(k);return `<a href="#${to}" class="${on?'on':''}" style="${on?'background:'+(k==='life'?'var(--butter)':k==='money'?'var(--sky)':SECS[k].acc):''}" ${on?'aria-current="page"':''}>${I[ic]}<span>${GROUPS[k].name}</span></a>`}).join(''));trDom(document.getElementById('nav'));
+ const cs=groupOf(ui.tab);document.getElementById('nav').innerHTML=gx(NAV.filter(([k])=>groupOn(k)).map(([k,ic])=>{const on=cs===k,to=k==='body'?'body-all':(ui.last&&ui.last[k]&&tabOn(ui.last[k]))?ui.last[k]:groupHome(k);return `<a href="#${to}" class="${on?'on':''}" style="${on?'background:'+(k==='life'?'var(--butter)':k==='money'?'var(--sky)':SECS[k].acc):''}" ${on?'aria-current="page"':''}>${I[ic]}<span>${GROUPS[k].name}</span></a>`}).join(''));trDom(document.getElementById('nav'));
  if(focusId==='rq'||focusId==='nq'){const el=document.getElementById(focusId);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
  renderLayer();
 }
@@ -1448,9 +1448,9 @@ const A={
    else if(c!=='dismissed')toast('صار خطأ بالمايك، جربي مرة ثانية')})},
  daytype(){openSheet({type:'dayvoice',text:ui.dvText||''})},
  async dayparse(){const t=val('dv-t');if(!t){document.getElementById('dv-err').textContent='اكتبي أو احچي شي أول';return}
-  if(!samp||ui.dvBusy)return;ui.dvText=t;ui.dvBusy=true;renderLayer();
+  const er0=document.getElementById('dv-err');if(!samp){if(er0)er0.textContent='التحليل الذكي مو جاهز، سد التطبيق وافتحه مرة ثانية';return}if(ui.dvBusy&&Date.now()-(ui.dvT0||0)<100000)return;ui.dvText=t;ui.dvBusy=true;ui.dvT0=Date.now();renderLayer();
   try{const o=await askDay(t);ui.dvItems=dayItems(o||{});ui.dvSum=o&&o.summary?String(o.summary).slice(0,200):'';ui.dvBusy=false;openSheet({type:'dayreview'})}
-  catch(e){ui.dvBusy=false;openSheet({type:'dayvoice',text:t});const er=document.getElementById('dv-err');if(er)er.textContent=e&&e.code==='quota'?'خلصتي حد التحليل لليوم، باجر يرجع':e&&e.code==='no_ai'?'التحليل الذكي مو مفعّل لحسابج':e&&e.code==='rate_limited'?'كثرت الطلبات، جربي بعد شوية':e&&e.code==='not_granted'?'لازم توافقين على استخدام Claude بالتطبيق':'ما گدرت أحلل الكلام، جربي مرة ثانية'}},
+  catch(e){ui.dvBusy=false;try{localStorage.setItem('lc-dverr',new Date().toISOString()+' '+JSON.stringify(e&&(e.code||e.message)||String(e)).slice(0,200))}catch(_){}openSheet({type:'dayvoice',text:t});const er=document.getElementById('dv-err');if(er)er.textContent=e&&e.code==='quota'?'خلصتي حد التحليل لليوم، باجر يرجع':e&&e.code==='no_ai'?'التحليل الذكي مو مفعّل لحسابج':e&&e.code==='rate_limited'?'كثرت الطلبات، جربي بعد شوية':e&&e.code==='not_granted'?'لازم توافقين على استخدام Claude بالتطبيق':'ما گدرت أحلل الكلام، جربي مرة ثانية'}},
  daysave(){const t=today(),d=dayW(t),it=ui.dvItems||[];ui.dvW=false;let n=0;
   document.querySelectorAll('[data-dvi]').forEach(cb=>{if(cb.checked){const x=it[+cb.dataset.dvi];if(x){x.fn(d,t);n++}}});
   (d.voice=d.voice||[]).push({t:(ui.dvText||'').slice(0,1500),s:ui.dvSum||'',at:Date.now()});
