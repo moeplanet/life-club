@@ -532,7 +532,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261204084835';
+const APP_VER='20261204100449';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -543,7 +543,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.4.1':'المايك العائم رجع، وصار بالصفحة الرئيسية زر «احچي ويا مدربي» وشريط وصفاتي بالصور.','1.4.0':'شكل جديد بثلاث شاشات (تجربة): «اليوم» يبين بس اللي تحتاجه هسه، زر + لأي تسجيل، و«المكتبة» بيها كل الأقسام. ترجع للقديم من الإعدادات.','1.3.12':'الوصفات: تابات أصغر ومرتبة وما تتداخل ويا البحث، وزر «شوف الفيديو الأصلي» بكل وصفة جاية من ريل.','1.3.11':'تقرير أسبوعي: كل سبت يوصلك إشعار بتقرير الأسبوع (صحة، أكل، نفسية، فلوس، إنجاز) ويا قراءة المدرب. تلگاه بصفحة «أنا».','1.3.10':'«جسدي» صار يفتح مسكّر، وزر «وزّع على الأقسام» صار يطلع سبب المشكلة بدل ما يسكت.','1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.4.2':'سحبة الرجوع من طرف الشاشة صارت تشتغل: تسكّر القائمة المفتوحة أو ترجع للصفحة اللي قبلها بدل ما تطلع من التطبيق.','1.4.1':'المايك العائم رجع، وصار بالصفحة الرئيسية زر «احچي ويا مدربي» وشريط وصفاتي بالصور.','1.4.0':'شكل جديد بثلاث شاشات (تجربة): «اليوم» يبين بس اللي تحتاجه هسه، زر + لأي تسجيل، و«المكتبة» بيها كل الأقسام. ترجع للقديم من الإعدادات.','1.3.12':'الوصفات: تابات أصغر ومرتبة وما تتداخل ويا البحث، وزر «شوف الفيديو الأصلي» بكل وصفة جاية من ريل.','1.3.11':'تقرير أسبوعي: كل سبت يوصلك إشعار بتقرير الأسبوع (صحة، أكل، نفسية، فلوس، إنجاز) ويا قراءة المدرب. تلگاه بصفحة «أنا».','1.3.10':'«جسدي» صار يفتح مسكّر، وزر «وزّع على الأقسام» صار يطلع سبب المشكلة بدل ما يسكت.','1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -1260,7 +1260,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.4.1';
+const APP_SEMVER='1.4.2';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  h+=`<div class="card"><h3>شكل التطبيق</h3><div class="seg" role="group" aria-label="شكل التطبيق"><button class="${V3()?'on':''}" data-act="layout" data-id="v3">الجديد (3 شاشات)</button><button class="${!V3()?'on':''}" data-act="layout" data-id="classic">القديم</button></div><div class="small muted" style="margin-top:6px">تجربة: إذا ما عجبج الجديد ارجعي للقديم من هنا.</div></div>`;
@@ -1471,6 +1471,17 @@ setInterval(()=>{if(ui.rest){if(ui.rest<=Date.now()){ui.rest=0;renderLayer()}els
 
 function route(){const h=(location.hash||'').slice(1);ui.bNone=false;if(ui.ntfSeen){try{localStorage.setItem('lc-notes-seen',String(ui.ntfSeen))}catch(e){}ui.ntfSeen=0}ui.tab=VIEWS[h]?h:(LEGACY[h]||'body');if(!tabOn(ui.tab))ui.tab='body';if(ui.tab==='spirit-quran'&&ui.qOpen)loadSurah(ui.qOpen);ui.last[groupOf(ui.tab)]=ui.tab;if(groupOf(ui.tab)==='life')ui.last['life:'+secOf(ui.tab)]=ui.tab;if(ui.br&&ui.tab!=='psy-breathe')brEnd(false);render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
+/* ---------- back gesture (Android) ---------- */
+function lcBack(canGoBack){
+ if(document.getElementById('lc-setup'))return true;
+ const up=document.getElementById('lc-upd');if(up){up.remove();return true}
+ if(ui.sheet){closeSheet();return true}
+ if(ui.tab==='spirit-quran'&&ui.qOpen){ui.qOpen=0;render();window.scrollTo(0,0);return true}
+ if(canGoBack){history.back();return true}
+ if(ui.tab!=='body'){location.hash='#body';return true}
+ return false}
+(function(){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const App=(C.Plugins&&C.Plugins.App)||(C.registerPlugin&&C.registerPlugin('App'));if(!App||!App.addListener)return;
+ try{Promise.resolve(App.addListener('backButton',e=>{if(!lcBack(e&&e.canGoBack)){(App.minimizeApp?App.minimizeApp():App.exitApp()).catch(()=>App.exitApp())}})).catch(()=>{})}catch(e){}})();
 
 /* ---------- actions ---------- */
 let rTag='غداء',dayDraft=null,confirmFn=null;
