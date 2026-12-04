@@ -521,7 +521,7 @@ async function initServer(){
 
 
 /* ---------- web version check (beats WebView cache) ---------- */
-const APP_VER='20261204083314';
+const APP_VER='20261204083651';
 let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.v||j.v===APP_VER)return;
  const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);
  const dataBusy=Object.keys(tmr).length||Object.keys(pending).some(k=>pending[k])||Object.keys(writing).some(k=>writing[k]);if(dataBusy&&updTries++<15){setTimeout(checkWebUpdate,1500);return}
@@ -532,7 +532,7 @@ let updTries=0;async function checkWebUpdate(){try{const r=await fetch('version.
  const b=document.createElement('div');b.id='lc-web-upd';b.innerHTML=`<div style="position:fixed;left:12px;right:12px;bottom:96px;z-index:9000;direction:${DIRX()};background:#08784D;color:#F6F1E4;border:2px solid #0C1F17;box-shadow:4px 4px 0 #0C1F17;padding:12px 14px;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;gap:10px;align-items:center"><div style="flex:1;font-weight:700">${T('نسخة جديدة من التطبيق جاهزة')}</div><a href="${u.href}" style="background:#FFD23F;color:#0C1F17;border:2px solid #0C1F17;padding:8px 12px;font-weight:700;text-decoration:none">${T('حدّث')}</a></div>`;document.body.appendChild(b)}catch(e){}}
 
 /* ---------- notifications ---------- */
-const CHANGES={'1.3.10':'«جسدي» صار يفتح مسكّر، وزر «وزّع على الأقسام» صار يطلع سبب المشكلة بدل ما يسكت.','1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
+const CHANGES={'1.3.11':'تقرير أسبوعي: كل سبت يوصلك إشعار بتقرير الأسبوع (صحة، أكل، نفسية، فلوس، إنجاز) ويا قراءة المدرب. تلگاه بصفحة «أنا».','1.3.10':'«جسدي» صار يفتح مسكّر، وزر «وزّع على الأقسام» صار يطلع سبب المشكلة بدل ما يسكت.','1.3.9':'قسم جديد «قياسات الجسم» (الخصر، الورك، الصدر، الذراع، الفخذ) بالملف الشخصي جوه سجل الوزن، والمدرب يشوفها.','1.3.8':'تحليل الكلام صار على Sonnet وأدق، وما يفشل إذا الجواب ناقص.','1.3.7':'«مدربي» صار يقرا ملف المعلومات والقواعد الخاص بيك ويلتزم بيه.','1.3.6':'الصورة صارت أصغر، والإشعارات صارت جرس فوق.','1.3.5':'«مدربي»: مدرب شخصي وأخصائي تغذية ومساعد نفسي تحچي وياه، يعرف بياناتك. والمايك صار أثبت.','1.3.4':'المايك صار يسمع لحد ما تدوس «تم»، وبيه زر يبدّل بين العربي والإنجليزي.','1.3.3':'المايك صار يشتغل جوه التطبيق مباشرة (يحتاج تحديث الـAPK).','1.3.2':'الوصفات صارت بصور: صورة الأكلة الجاهزة من الريل نفسه، وتكدر تضيف صورة لأي وصفة.','1.3.1':'التحديثات صارت تنزل لحالها أول ما تفتح التطبيق، بدون مسح الكاش.','1.3.0':'نسخة إنجليزية كاملة (من الإعدادات)، التمارين صارت تختار اليوم أول، ومكتبة فيها 168 تمرين بالأجهزة والدمبل والكيبل والبار.','1.2.0':'إشعارات بصفحة اليوم، أزرار «شتريد تسوي؟»، قسم «جسدي» صار صفحة وحدة، و«فلوسي» صارت على قد الشاشة.'};
 function notes(){try{return JSON.parse(localStorage.getItem('lc-notes')||'[]')}catch(e){return []}}
 function note(m,k,link,key){const L=notes();if(key&&L.some(x=>x.key===key))return;L.unshift({id:uid(),t:Date.now(),m,k:k||'info',link:link||'',key:key||''});try{localStorage.setItem('lc-notes',JSON.stringify(L.slice(0,40)))}catch(e){}if(ui.tab==='body')render()}
 function verNote(){const v=localStorage.getItem('lc-ver');if(v===APP_SEMVER)return;localStorage.setItem('lc-ver',APP_SEMVER);if(v)note('تحدّث التطبيق لنسخة '+APP_SEMVER+(CHANGES[APP_SEMVER]?': '+CHANGES[APP_SEMVER]:''),'upd','','ver-'+APP_SEMVER)}
@@ -730,6 +730,7 @@ function viewMe(){
  h+=`<div class="card ink"><h3>حاسبة السعرات</h3><div class="grid2"><div class="stat"><span class="num">${fmt(c.bmr)}</span><span>الحرق وقت الراحة</span></div><div class="stat"><span class="num">${fmt(c.tdee)}</span><span>الحرق اليومي الكلي</span></div><div class="stat" style="background:var(--pink);color:var(--ink)"><span class="num">${fmt(c.target)}</span><span style="color:var(--ink)">هدفك اليومي</span></div><div class="stat"><span class="num">${fmt(c.protein)}</span><span>بروتين يومي (غ)</span></div></div><div class="small muted">معادلة Mifflin-St Jeor. البروتين ١.٨ غ لكل كغ.</div></div>`;
  const ws=(p.weights||[]).slice().reverse().slice(0,6);
  h+=`<div class="card"><h3>وجباتي المعتادة</h3><div class="small muted">لما تكولين «أكلت الفطور» بالتسجيل الصوتي، ينحسب بهذي الأرقام.</div><div class="grid2">${Object.entries(meals()).map(([k,v])=>`<label class="field">${k} (سعرة)<input type="number" inputmode="numeric" id="ml-${k}" value="${esc(v)}"></label>`).join('')}</div><button class="btn soft" data-act="savemeals">حفظ</button></div>`;
+ h+=`<a class="btn block" href="#me-report" style="margin-bottom:12px;text-decoration:none">${I.star} تقرير الأسبوع</a>`;
  h+=`<div class="card"><div class="row between"><h3>سجل الوزن</h3><button class="btn soft sm" data-act="addweight">${I.plus} وزن جديد</button></div>${ws.length?`<div class="list">${ws.map((x,i)=>{const prev=ws[i+1];const df=prev?x.w-prev.w:0;return `<div class="item"><div class="grow"><div><span class="num">${f1(x.w)}</span> كغ</div><div class="small muted">${dateLabel(x.d)}</div></div>${prev?`<span class="chip ${df<=0?'lilac':''}">${df>0?'+':''}${f1(df)}</span>`:''}</div>`}).join('')}</div>`:`<div class="empty">سجّلي وزنك كل أسبوع حتى تشوفين التغيير.</div>`}</div>`;
  {const ms=(p.meas||[]).slice().reverse();const L=ms[0],P0=ms[1];
  h+=`<div class="card"><div class="row between"><h3>قياسات الجسم</h3><button class="btn soft sm" data-act="addmeas">${I.plus} قياس جديد</button></div>${L?`<div class="small muted">آخر قياس: ${dateLabel(L.d)}</div><div class="list">${MEAS_K.filter(([k])=>L[k]).map(([k,n])=>{const pv=P0&&P0[k];const df=pv?L[k]-pv:0;return `<div class="item"><div class="grow"><div>${n}</div></div><div><span class="num">${f1(L[k])}</span> سم</div>${pv&&df?`<span class="chip">${df>0?'+':''}${f1(df)}</span>`:''}</div>`}).join('')}</div>`:`<div class="empty">سجّلي قياساتج (الخصر، الورك...) مرة بالشهر بالشريط.</div>`}</div>`;}
@@ -1244,7 +1245,7 @@ function dailyRecord(){const t=today(),d=dayR(t),c=calc(),eat=sum(dayFood(t)),hs
 
 
 /* ---------- settings ---------- */
-const APP_SEMVER='1.3.10';
+const APP_SEMVER='1.3.11';
 function apkBuild(){const m=navigator.userAgent.match(/LifeClubAPK\/(\d+)/);return m?+m[1]:0}
 function viewSettings(){let h=header('الإعدادات');
  const u=localStorage.getItem('lc-user')||'';
@@ -1261,6 +1262,37 @@ const MCATS=['أكل','مواصلات','بيت','فواتير','تسوق','صح�
 const iqd=n=>fmt(Math.round(n||0))+' د.ع';
 const iqdS=n=>{const a=Math.abs(n||0),s=n<0?'−':'';if(a>=1e6)return s+(+(a/1e6).toFixed(2))+' مليون';if(a>=1e3)return s+Math.round(a/1e3)+' ألف';return s+Math.round(a)};
 function monthMoney(ym){const out=[];Object.entries((S.months[ym]||{}).days||{}).forEach(([d,v])=>(v.money||[]).forEach(x=>out.push(Object.assign({d},x))));return out.sort((a,b)=>a.d<b.d?1:-1)}
+
+function wkKey(ws){return 'lc-wk-'+(localStorage.getItem('lc-user')||'me')+'-'+ws}
+function wkGet(ws){try{return JSON.parse(localStorage.getItem(wkKey(ws))||'null')}catch(e){return null}}
+function wkSet(ws,o){try{localStorage.setItem(wkKey(ws),JSON.stringify(o))}catch(e){}}
+function wkStats(ws){const c=calc(),st={ws,we:addDays(ws,6),wo:0,plan:0,fd:0,ok:0,kc:0,pr:0,mv:[],ms:[],tags:{},good:0,out:0,inn:0,cats:{},dua:0,read:0,focus:0,sl:[],hab:0,habN:(S.habits&&S.habits.list||[]).length,days:0,w0:null,w1:null,tgt:Math.round(c.target),ptg:Math.round(c.protein)};
+ for(let i=0;i<7;i++){const d=addDays(ws,i),r=dayR(d)||{},f=dayFood(d)||[],e=sum(f);let any=false;
+  if(dayByWd(parseD(d).getDay()))st.plan++;if(doneOn(d).length){st.wo++;any=true}
+  if(f.length){st.fd++;st.kc+=e.k;st.pr+=e.p;if(Math.abs(e.k-c.target)<=c.target*0.12)st.ok++;any=true}
+  if(r.mood){if(r.mood.v){st.mv.push(r.mood.v);any=true}if(r.mood.s)st.ms.push(r.mood.s);(r.mood.tags||[]).forEach(t=>st.tags[t]=(st.tags[t]||0)+1)}
+  st.good+=(r.good||[]).length;if(r.dua)st.dua++;st.read+=+r.read||0;st.focus+=+r.focus||0;if(r.sl&&r.sl.h)st.sl.push(+r.sl.h);
+  st.hab+=Object.values(r.h||{}).filter(Boolean).length;
+  (r.money||[]).forEach(x=>{const a=+x.a||0;if(x.t==='in')st.inn+=a;else{st.out+=a;const k=x.c||'غير ذلك';st.cats[k]=(st.cats[k]||0)+a}});
+  if(any||(r.good||[]).length||(r.money||[]).length)st.days++}
+ const ws2=(S.profile.weights||[]).filter(x=>x.d<=st.we);const a=ws2.filter(x=>x.d<ws).slice(-1)[0],b=ws2.filter(x=>x.d>=ws).slice(-1)[0];if(b){st.w1=b.w;st.w0=a?a.w:null}
+ return st}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+async function wkAI(ws){const o=wkGet(ws);if(!o||o.ai||!samp)return;try{
+ const sys='You are the personal coach inside the Life Club app. Write a weekly review in Iraqi Arabic, addressed to the user ('+(isM()?'male':'female')+'), warm but honest. Use 5 to 7 short lines starting with "- ". Cover: training commitment, food and protein adherence, mood/psychological pattern you notice, money (spent vs saved), work/focus and achievements, and ONE concrete focus for next week. Only state what the data supports; if a section has no data, say it was not logged. No headings, no emojis.\n\n'+coachSystem();
+ const j=await srv({action:'coach',system:sys.slice(0,15000),messages:[{role:'user',content:'Week '+ws+' stats: '+JSON.stringify(o.s)+'. Write my weekly review.'}]});
+ if(j&&j.text){o.ai=String(j.text).trim();wkSet(ws,o);if(ui.tab==='me-report')render()}}catch(e){}}
+function wkCheck(){try{const prev=addDays(weekStart(today()),-7);if(wkGet(prev))return wkAI(prev);const st=wkStats(prev);if(!st.days)return;wkSet(prev,{s:st,at:Date.now()});note('تقرير أسبوعج جاهز: '+st.wo+' تمارين، '+st.ok+'/7 أيام أكل مضبوط، صرفتي '+iqd(st.out)+'. افتحيه حتى تشوفين التفاصيل.','wk','#me-report','wk-'+prev);wkAI(prev)}catch(e){}}
+function viewReport(){let h=header('تقرير الأسبوع');const cur=weekStart(today());if(!ui.wk)ui.wk=wkGet(addDays(cur,-7))?addDays(cur,-7):cur;const ws=ui.wk,live=ws===cur,o=live?{s:wkStats(ws)}:(wkGet(ws)||{s:wkStats(ws)}),s=live?o.s:wkStats(ws),ai=o.ai;
+ h+=`<div class="row between" style="margin-bottom:10px"><button class="icon-btn" data-act="wknav" data-id="-7" aria-label="الأسبوع السابق">‹</button><div style="font-weight:800;text-align:center">${dateLabel(ws)} – ${dateLabel(s.we)}${live?'<div class="small muted">الأسبوع الحالي لحد هسه</div>':''}</div><button class="icon-btn" data-act="wknav" data-id="7" aria-label="الأسبوع الجاي" ${live?'disabled style="opacity:.3"':''}>›</button></div>`;
+ const fd=s.fd||1,top=Object.entries(s.tags).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join('، '),cat=Object.entries(s.cats).sort((a,b)=>b[1]-a[1])[0];
+ const row=(t,v,sub)=>`<div class="item"><div class="grow"><div>${t}</div>${sub?`<div class="small muted">${sub}</div>`:''}</div><div style="font-weight:800">${v}</div></div>`;
+ h+=`<div class="card"><h3>الصحة والجسم</h3><div class="list">${row('التمارين',s.wo+' / '+s.plan,s.wo>=s.plan&&s.plan?'التزام كامل':'')}${row('أيام سجّلتي بيها أكل',s.fd+' / 7')}${row('أيام الأكل ضمن الهدف',s.ok+' / 7','الهدف '+fmt(s.tgt)+' سعرة')}${s.fd?row('معدل السعرات',fmt(Math.round(s.kc/fd)),'')+row('معدل البروتين',Math.round(s.pr/fd)+' غ','الهدف '+s.ptg+' غ'):''}${s.w1?row('الوزن',f1(s.w1)+' كغ',s.w0?((s.w1-s.w0>0?'+':'')+f1(s.w1-s.w0)+' عن قبل'):''):''}${s.sl.length?row('معدل النوم',f1(avg(s.sl))+' ساعة'):''}</div></div>`;
+ h+=`<div class="card"><h3>النفسية</h3><div class="list">${s.mv.length?row('معدل المزاج',f1(avg(s.mv))+' / 5',MOODS[Math.round(avg(s.mv))-1][1]):row('المزاج','ما تسجّل')}${s.ms.length?row('معدل التوتر',f1(avg(s.ms))+' / 5'):''}${top?row('أكثر المشاعر',top):''}</div></div>`;
+ h+=`<div class="card"><h3>الفلوس</h3><div class="list">${row('المصروف',iqd(s.out),cat?'أكثر شي على: '+cat[0]:'')}${row('الدخل',iqd(s.inn))}${row(s.inn-s.out>=0?'وفّرتي':'صرفتي زيادة',iqd(Math.abs(s.inn-s.out)))}</div></div>`;
+ h+=`<div class="card"><h3>الشغل والإنجاز والروح</h3><div class="list">${row('دقائق تركيز',fmt(s.focus))}${row('صفحات قراءة',fmt(s.read))}${s.habN?row('عادات منجزة',s.hab+' / '+s.habN*7):''}${row('أعمال خير',s.good)}${row('أيام دعاء',s.dua+' / 7')}</div></div>`;
+ h+=`<div class="card ink"><h3>قراءة المدرب</h3>${ai?`<div style="white-space:pre-wrap;line-height:1.8">${esc(ai)}</div>`:live?'<div class="small" style="color:#BFD6C8">تنكتب بنهاية الأسبوع (يوم السبت).</div>':`<button class="btn pink block" data-act="wkai">اكتب القراءة</button>`}</div>`;
+ return h}
 function viewMoney(){const ym=ui.mMonth||ymOf(today()),L=monthMoney(ym),out=L.filter(x=>x.t!=='in'),inn=L.filter(x=>x.t==='in'),so=out.reduce((a,x)=>a+x.a,0),si=inn.reduce((a,x)=>a+x.a,0),bud=+S.profile.budget||0;
  let h=header('فلوسي');
  h+=`<div class="row between"><button class="icon-btn" data-act="mmonth" data-id="-1" aria-label="الشهر السابق">${I.prev}</button><div style="font-weight:700">${esc(ym)}</div><button class="icon-btn" data-act="mmonth" data-id="1" aria-label="الشهر التالي" ${ym>=ymOf(today())?'disabled style="opacity:.35"':''}>${I.next}</button></div>`;
@@ -1375,7 +1407,7 @@ function T(s){return isEN()?trS(gx(s)):gx(s)}
 function paint(h){return gx(h)}
 function gx(h){return (isM()||isEN())?String(h).replace(GX_RE,(m,a,p,w)=>a+p+GX[w]):h}
 /* ---------- render ---------- */
-const VIEWS={'body':viewHome,'body-all':viewBody,'body-train':viewBody,'body-recipes':viewBody,'body-calories':viewBody,'spirit':viewNames,'spirit-dua':viewDua,'spirit-tasbih':viewTasbih,'spirit-good':viewGood,'spirit-quran':viewQuran,'spirit-adhkar':viewAdhkar,'psy':viewMood,'psy-journal':viewJournal,'psy-breathe':viewBreathe,'psy-sleep':viewSleep,'mind':viewReading,'mind-focus':viewFocus,'mind-skills':viewSkills,'mind-goals':viewGoals,'me':viewMe,'coach':viewCoach,'me-habits':viewHabits,'me-badges':viewBadges,'me-report':viewReport,'me-settings':viewSettings,'body-plan':viewBody,'money':viewMoney};
+const VIEWS={'me-report':viewReport,'body':viewHome,'body-all':viewBody,'body-train':viewBody,'body-recipes':viewBody,'body-calories':viewBody,'spirit':viewNames,'spirit-dua':viewDua,'spirit-tasbih':viewTasbih,'spirit-good':viewGood,'spirit-quran':viewQuran,'spirit-adhkar':viewAdhkar,'psy':viewMood,'psy-journal':viewJournal,'psy-breathe':viewBreathe,'psy-sleep':viewSleep,'mind':viewReading,'mind-focus':viewFocus,'mind-skills':viewSkills,'mind-goals':viewGoals,'me':viewMe,'coach':viewCoach,'me-habits':viewHabits,'me-badges':viewBadges,'me-report':viewReport,'me-settings':viewSettings,'body-plan':viewBody,'money':viewMoney};
 const LEGACY={home:'body',train:'body-train',recipes:'body-recipes',calories:'body-calories'};
 const NAV=[['today','home'],['body','train'],['life','spirit'],['money','coin'],['me','me']];
 function render(){
@@ -1507,6 +1539,8 @@ const A={
  pf(el){if(el.dataset.k==='goal'||el.dataset.k==='sex'){readProfileInputs();S.profile[el.dataset.k]=el.dataset.id;render()}},
  saveprofile(){readProfileInputs();S.profile.isDefault=false;save('profile');render();toast('انحفظت بياناتك')},
  addweight(){openSheet({type:'weight'})},
+ wknav(el){ui.wk=addDays(ui.wk,+el.dataset.id);render()},
+ async wkai(el){el.disabled=true;el.textContent='يكتب…';const ws=ui.wk;if(!wkGet(ws))wkSet(ws,{s:wkStats(ws),at:Date.now()});await wkAI(ws);render()},
  addmeas(){openSheet({type:'meas'})},
  savemeas(){const d=val('m-d')||today();const o={d};let n=0;MEAS_K.forEach(([k])=>{const v=num('m-'+k);if(v>0&&v<300){o[k]=v;n++}});if(!n)return;const p=S.profile;p.meas=(p.meas||[]).filter(x=>x.d!==d);p.meas.push(o);p.meas.sort((a,b)=>a.d<b.d?-1:1);save('profile');closeSheet();render()},
  saveweight(){const w=num('w-w'),d=val('w-d')||today();if(!w)return;const p=S.profile;p.weights=(p.weights||[]).filter(x=>x.d!==d);p.weights.push({d,w});p.weights.sort((a,b)=>a.d<b.d?-1:1);p.weight=p.weights[p.weights.length-1].w;save('profile');closeSheet();render()},
@@ -1637,7 +1671,7 @@ function applyVoice(exId,text){
  toast('انسجل: '+pairs.map((p,k)=>{const row=rows[i-pairs.length+k];return (row.w||0)+' كغ × '+(row.r||0)}).join('، '));
 }
 let lastChk=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastChk>30000){lastChk=Date.now();checkWebUpdate();checkApkUpdate()}});
-localLoad();verNote();route();trDom(document.body);initServer().then(async u=>{if(!u){await initCloud();initSample()}if(!S.profile.setup)openSetup();setTimeout(checkApkUpdate,2500);setTimeout(checkWebUpdate,300)});initDict();
+localLoad();verNote();route();trDom(document.body);initServer().then(async u=>{if(!u){await initCloud();initSample()}if(!S.profile.setup)openSetup();setTimeout(checkApkUpdate,2500);setTimeout(wkCheck,4000);setTimeout(checkWebUpdate,300)});initDict();
 })();
 </script>
 </body>
