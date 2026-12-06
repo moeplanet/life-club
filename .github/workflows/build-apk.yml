@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/build-apk.yml', 'icons/**', 'native.tgz']
+# rebuilt 1.6.1: keep content below the status bar
 # rebuilt 1.6.0: haptics
 # rebuilt 1.5.9: home-screen widgets (native/)
 # rebuilt 1.4.2: adds @capacitor/app so the Android back gesture reaches the app
@@ -40,7 +41,8 @@ jobs:
             "appName": "Life Club",
             "webDir": "www",
             "appendUserAgent": "LifeClubAPK/${{ github.run_number }}",
-            "server": { "url": "https://moeplanet.github.io/life-club/", "cleartext": false }
+            "server": { "url": "https://moeplanet.github.io/life-club/", "cleartext": false },
+            "android": { "adjustMarginsForEdgeToEdge": "force" }
           }
           JSON
           npx cap add android
