@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/build-apk.yml', 'icons/**', 'native.tgz']
+# rebuilt 1.6.0: haptics
 # rebuilt 1.5.9: home-screen widgets (native/)
 # rebuilt 1.4.2: adds @capacitor/app so the Android back gesture reaches the app
 
@@ -31,7 +32,7 @@ jobs:
           tar -xzf native.tgz
           mkdir shell && cd shell
           npm init -y >/dev/null
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor-community/speech-recognition@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/haptics@7 @capacitor-community/speech-recognition@7
           mkdir www && cp ../index.html www/ && cp -r ../img www/
           cat > capacitor.config.json <<'JSON'
           {
