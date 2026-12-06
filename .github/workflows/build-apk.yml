@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-apk.yml', 'icons/**']
+    paths: ['.github/workflows/build-apk.yml', 'icons/**', 'native.tgz']
+# rebuilt 1.5.9: home-screen widgets (native/)
 # rebuilt 1.4.2: adds @capacitor/app so the Android back gesture reaches the app
 
 permissions:
@@ -27,6 +28,7 @@ jobs:
           LC_KEYSTORE_B64: ${{ secrets.LC_KEYSTORE_B64 }}
           LC_KEYSTORE_PASS: ${{ secrets.LC_KEYSTORE_PASS }}
         run: |
+          tar -xzf native.tgz
           mkdir shell && cd shell
           npm init -y >/dev/null
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor-community/speech-recognition@7
@@ -44,6 +46,14 @@ jobs:
           npx cap sync android
           mkdir -p assets && cp ../icons/icon-only.png ../icons/icon-foreground.png ../icons/icon-background.png assets/
           npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#F6F1E4' --splashBackgroundColor '#0C1F17'
+          J=android/app/src/main/java/club/life/ghufran
+          mkdir -p $J && cp ../native/java/*.java $J/
+          cp -r ../native/res/. android/app/src/main/res/
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
+          r=open('../native/manifest_receivers.xml').read()
+          s=s.replace('</application>',r+'</application>',1);open(p,'w').write(s)
+          PY
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           echo "$LC_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lc.jks"
           cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon \
