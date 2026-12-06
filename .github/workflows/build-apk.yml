@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/build-apk.yml', 'icons/**', 'native.tgz']
+# rebuilt 1.8.0: money, workout and calorie widgets
 # rebuilt 1.6.1: keep content below the status bar
 # rebuilt 1.6.0: haptics
 # rebuilt 1.5.9: home-screen widgets (native/)
