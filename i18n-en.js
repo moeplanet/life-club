@@ -11,3 +11,38 @@ Object.assign(window.LC_EN||{}, {
  'تك خفيفة ويا الضغطات، ونغمة صغيرة لما ينحفظ شي.':'A soft tick on taps and a small chime when something is saved.',
  '«تلقائي»: داكن بعد المغرب لحد الصبح، أو إذا التلفون داكن.':'“Auto”: dark from sunset to morning, or when your phone is in dark mode.'
 });
+
+Object.assign(window.LC_EN||{}, {
+"اكتبي اسم الكتاب": "Enter the book name",
+"اكتبي اسم المهارة": "Enter the skill name",
+"اكتبي الاسم والسعرات": "Enter the name and calories",
+"اكتبي اسم الوصفة": "Enter the recipe name",
+"الرجاء اختيار ذكر أو أنثى": "Please choose male or female",
+"اكتبي أو احچي شي أول": "Type or say something first",
+"التحليل الذكي مو جاهز، سد التطبيق وافتحه مرة ثانية": "Smart analysis isn’t ready. Close the app and open it again",
+"خلصتي حد التحليل لليوم، باجر يرجع": "You’ve used today’s analysis limit. It resets tomorrow",
+"التحليل الذكي مو مفعّل لحسابج": "Smart analysis isn’t enabled for your account",
+"يكتب…": "Typing…",
+"مثلاً: عشرين كيلو عشر عدات": "e.g. twenty kilos, ten reps",
+"باقي تقريباً # د": "About # min left",
+"آخر دورة": "Last round",
+"المتوقع حسب هدفك (زيادة # كغ بالأسبوع)": "Projected by your goal (+# kg a week)",
+"المتوقع حسب هدفك (نزول # كغ بالأسبوع)": "Projected by your goal (−# kg a week)",
+"المسجل:": "Logged:",
+"امسحي": "Clear",
+"شلونك هذا اليوم؟": "How are you today?",
+"كغ": "kg",
+"هدفك: تثبيت الوزن على # كغ": "Your goal: keep your weight at # kg",
+"النوم اللي قبل *": "Sleep before *",
+"«تلقائي»: يمشي ويا ساعة تلفونك، داكن من 6 المسا لحد 6 الصبح.": "“Auto” follows your phone’s clock: dark from 6 pm to 6 am.",
+"شهيق": "Inhale",
+"حبس": "Hold",
+"زفير": "Exhale",
+"ألوان الداكن": "Dark palette"
+});
+
+Object.assign(window.LC_EN||{}, {"اكتب اسم الكتاب": "Enter the book name", "اكتب اسم المهارة": "Enter the skill name", "اكتب الاسم والسعرات": "Enter the name and calories", "اكتب اسم الوصفة": "Enter the recipe name", "اكتب أو احچي شي أول": "Type or say something first", "خلصت حد التحليل لليوم، باجر يرجع": "You’ve used today’s analysis limit. It resets tomorrow", "التحليل الذكي مو مفعّل لحسابك": "Smart analysis isn’t enabled for your account", "امسح": "Clear"});
+
+Object.assign(window.LC_EN||{}, {"انزل كأنك تگعد على كرسي، والصدر مرفوع.": "Sit down as if onto a chair, chest up.", "سجّله بضغطة حتى تبي الأنماط بالتقرير": "Log it in one tap so patterns show up in your report", "ماكو شي يحتاجج هسه. استمتعي بيومك.": "Nothing needs you right now. Enjoy your day.", "تقرير أسبوعك جاهز": "Your weekly report is ready", "سجّليه بضغطة حتى تطلع الأنماط بالتقرير": "Log it in one tap so patterns show in your report", "سجّله بضغطة حتى تطلع الأنماط بالتقرير": "Log it in one tap so patterns show in your report"});
+
+Object.assign(window.LC_EN||{}, {"شوفي أسبوعج كستوري": "Watch your week as a story", "اسحبيه لأي مكان بالشاشة. ولتخفيه اسحبيه لعلامة × اللي تطلع تحت.": "Drag it anywhere on the screen. To hide it, drag it onto the × that appears at the bottom."});
