@@ -46,3 +46,5 @@ Object.assign(window.LC_EN||{}, {"اكتب اسم الكتاب": "Enter the book
 Object.assign(window.LC_EN||{}, {"انزل كأنك تگعد على كرسي، والصدر مرفوع.": "Sit down as if onto a chair, chest up.", "سجّله بضغطة حتى تبي الأنماط بالتقرير": "Log it in one tap so patterns show up in your report", "ماكو شي يحتاجج هسه. استمتعي بيومك.": "Nothing needs you right now. Enjoy your day.", "تقرير أسبوعك جاهز": "Your weekly report is ready", "سجّليه بضغطة حتى تطلع الأنماط بالتقرير": "Log it in one tap so patterns show in your report", "سجّله بضغطة حتى تطلع الأنماط بالتقرير": "Log it in one tap so patterns show in your report"});
 
 Object.assign(window.LC_EN||{}, {"شوفي أسبوعج كستوري": "Watch your week as a story", "اسحبيه لأي مكان بالشاشة. ولتخفيه اسحبيه لعلامة × اللي تطلع تحت.": "Drag it anywhere on the screen. To hide it, drag it onto the × that appears at the bottom."});
+
+Object.assign(window.LC_EN||{}, {"خزانتي": "My wardrobe", "ملابسج ومستشار الموضة": "Clothes and stylist", "ملابسك ومستشار الموضة": "Clothes and stylist", "# قطعة": "# pieces"});
